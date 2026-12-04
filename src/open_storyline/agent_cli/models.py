@@ -85,10 +85,32 @@ class RenderSettings(CliModel):
     video_volume_scale: float = Field(default=1.0, ge=0, le=3)
 
 
+class DemoBrief(CliModel):
+    audience: str = Field(min_length=1)
+    message: str = Field(min_length=1)
+    cta: str = Field(min_length=1)
+    use_cases: list[str] = Field(min_length=1, max_length=3)
+    tone: str = "Clear, restrained, and benefit-led"
+    references: list[str] = Field(default_factory=list)
+    require_real_product: bool = True
+
+
+class StoryboardScene(CliModel):
+    scene_id: str = Field(min_length=1)
+    purpose: Literal["hook", "problem", "use_case", "outcome", "cta"]
+    clip_ids: list[str] = Field(default_factory=list)
+    viewer_takeaway: str = ""
+    visual_proof: str = ""
+    narration: str = ""
+    on_screen_text: str = ""
+
+
 class EditPlan(CliModel):
     version: Literal[1] = 1
     title: str = "Untitled storyline"
     clips: list[ClipPlan] = Field(min_length=1)
+    demo: DemoBrief | None = None
+    storyboard: list[StoryboardScene] = Field(default_factory=list)
     subtitles: list[SubtitlePlan] = Field(default_factory=list)
     audio: list[AudioPlan] = Field(default_factory=list)
     render: RenderSettings = Field(default_factory=RenderSettings)
@@ -101,6 +123,15 @@ class EditPlan(CliModel):
         audio_ids = [audio.id for audio in self.audio]
         if len(audio_ids) != len(set(audio_ids)):
             raise ValueError("audio IDs must be unique")
+
+        scene_ids = [scene.scene_id for scene in self.storyboard]
+        if len(scene_ids) != len(set(scene_ids)):
+            raise ValueError("storyboard scene IDs must be unique")
+        known_clip_ids = set(clip_ids)
+        for scene in self.storyboard:
+            for clip_id in scene.clip_ids:
+                if clip_id not in known_clip_ids:
+                    raise ValueError(f"storyboard scene {scene.scene_id} references unknown clip {clip_id}")
 
         total_duration = sum(clip.duration_ms for clip in self.clips)
         for subtitle in self.subtitles:

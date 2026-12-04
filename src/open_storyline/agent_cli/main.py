@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from open_storyline.agent_cli.media import make_plan, probe_media
-from open_storyline.agent_cli.models import EditPlan, load_plan
+from open_storyline.agent_cli.models import DemoBrief, EditPlan, StoryboardScene, load_plan
 
 
 def _write_json(payload: dict, output: Path | None = None) -> None:
@@ -47,6 +47,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     init_parser.add_argument("--force", action="store_true", help="Replace an existing plan file.")
 
+    demo_parser = subparsers.add_parser(
+        "demo-init", help="Create a use-case demo plan with a brief and storyboard skeleton."
+    )
+    demo_parser.add_argument("media", nargs="+", type=Path, help="Real product recordings and supporting media.")
+    demo_parser.add_argument("--output", type=Path, required=True, help="Demo plan JSON file to create.")
+    demo_parser.add_argument("--image-duration-ms", type=int, default=3000)
+    demo_parser.add_argument("--force", action="store_true", help="Replace an existing plan file.")
+    demo_parser.add_argument("--audience", required=True, help="Specific target viewer.")
+    demo_parser.add_argument("--message", required=True, help="Single benefit the viewer should remember.")
+    demo_parser.add_argument("--cta", required=True, help="One clear call to action.")
+    demo_parser.add_argument("--use-case", action="append", required=True, help="Use case to demonstrate; repeat up to three times.")
+    demo_parser.add_argument("--tone", default="Clear, restrained, and benefit-led")
+    demo_parser.add_argument("--reference", action="append", default=[], help="Reference demo URL or local path; repeatable.")
+
     subparsers.add_parser("schema", help="Print the JSON Schema for an edit plan.")
 
     validate_parser = subparsers.add_parser(
@@ -69,10 +83,28 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "inspect":
             _write_json({"media": probe_media(args.media)}, args.output)
-        elif args.command == "init":
+        elif args.command in {"init", "demo-init"}:
             if args.output.exists() and not args.force:
                 raise FileExistsError(f"Plan already exists: {args.output}. Use --force to replace it.")
             plan = make_plan(args.media, image_duration_ms=args.image_duration_ms)
+            if args.command == "demo-init":
+                plan.demo = DemoBrief(
+                    audience=args.audience,
+                    message=args.message,
+                    cta=args.cta,
+                    use_cases=args.use_case,
+                    tone=args.tone,
+                    references=args.reference,
+                )
+                scenes = [StoryboardScene(scene_id="scene_0001", purpose="hook", viewer_takeaway=args.message)]
+                scenes.extend(
+                    StoryboardScene(scene_id=f"scene_{index:04d}", purpose="use_case", viewer_takeaway=use_case)
+                    for index, use_case in enumerate(args.use_case, start=2)
+                )
+                scenes.append(StoryboardScene(
+                    scene_id=f"scene_{len(scenes) + 1:04d}", purpose="cta", viewer_takeaway=args.cta
+                ))
+                plan.storyboard = scenes
             _write_json(plan.model_dump(mode="json"), args.output)
         elif args.command == "schema":
             _write_json(EditPlan.model_json_schema())
