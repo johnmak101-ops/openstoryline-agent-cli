@@ -109,6 +109,7 @@ async def render_plan(plan: EditPlan, output: Path, force: bool = False) -> dict
         "plan_timeline": {"tracks": _tracks(plan)},
         "transition_rec": [],
         "text_rec": [],
+        "allow_default_font": True,
         "output_path": str(output),
         **settings.model_dump(mode="json"),
     }

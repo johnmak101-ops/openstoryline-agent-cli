@@ -58,6 +58,9 @@ openstoryline render storyline.json --output outputs/final.mp4
 
 # Explicitly allow replacement when rendering again.
 openstoryline render storyline.json --output outputs/final.mp4 --force
+
+# Likewise, init requires --force before replacing an existing plan.
+openstoryline init video.mp4 image.jpg --output storyline.json --force
 ```
 
 Successful commands print JSON to stdout. Diagnostics go to stderr, and failures return a nonzero exit code.

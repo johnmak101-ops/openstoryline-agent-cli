@@ -45,6 +45,7 @@ def build_parser() -> argparse.ArgumentParser:
     init_parser.add_argument(
         "--image-duration-ms", type=int, default=3000, help="Display duration per image (default: 3000)."
     )
+    init_parser.add_argument("--force", action="store_true", help="Replace an existing plan file.")
 
     subparsers.add_parser("schema", help="Print the JSON Schema for an edit plan.")
 
@@ -69,6 +70,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "inspect":
             _write_json({"media": probe_media(args.media)}, args.output)
         elif args.command == "init":
+            if args.output.exists() and not args.force:
+                raise FileExistsError(f"Plan already exists: {args.output}. Use --force to replace it.")
             plan = make_plan(args.media, image_duration_ms=args.image_duration_ms)
             _write_json(plan.model_dump(mode="json"), args.output)
         elif args.command == "schema":

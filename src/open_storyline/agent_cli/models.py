@@ -101,6 +101,16 @@ class EditPlan(CliModel):
         audio_ids = [audio.id for audio in self.audio]
         if len(audio_ids) != len(set(audio_ids)):
             raise ValueError("audio IDs must be unique")
+
+        total_duration = sum(clip.duration_ms for clip in self.clips)
+        for subtitle in self.subtitles:
+            if subtitle.end_ms > total_duration:
+                raise ValueError("subtitle end_ms exceeds the video duration")
+        for audio in self.audio:
+            if audio.end_ms > total_duration:
+                raise ValueError("audio end_ms exceeds the video duration")
+            if audio.kind == "bgm" and (audio.start_ms != 0 or audio.end_ms != total_duration):
+                raise ValueError("background music must span the full video")
         return self
 
 

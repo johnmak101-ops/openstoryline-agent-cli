@@ -40,7 +40,7 @@ except Exception:  # pragma: no cover
         vfx,
     )
 
-from src.open_storyline.config import Settings
+from open_storyline.config import Settings
 from open_storyline.nodes.core_nodes.base_node import BaseNode, NodeMeta
 from open_storyline.nodes.node_state import NodeState
 from open_storyline.nodes.node_schema import RenderVideoInput
@@ -420,8 +420,9 @@ class MediaCache:
 # =============================================================================
 
 class PillowSubtitleRenderer:
-    def __init__(self, font_path: str) -> None:
+    def __init__(self, font_path: str | None, allow_default_font: bool = False) -> None:
         self._font_path = font_path
+        self._allow_default_font = allow_default_font
 
     def render(
         self,
@@ -431,6 +432,8 @@ class PillowSubtitleRenderer:
         font_color: Tuple[int, int, int, int],
         **kwargs,
     ) -> List[ImageClip]:
+        if not self._font_path and not self._allow_default_font:
+            return []
         canvas_w, canvas_h = video_size
         scale = (canvas_h / SUBTITLE_BASE_HEIGHT_PX) if canvas_h > 0 else 1.0
 
@@ -739,7 +742,10 @@ class RenderVideoPipeline:
         )
         
         font_path = inputs.get('font_path') or (self._fontname2path.get(text_rec[0]['font_name']) if len(text_rec) > 0 else None)
-        subtitle_renderer = PillowSubtitleRenderer(font_path=font_path)
+        subtitle_renderer = PillowSubtitleRenderer(
+            font_path=font_path,
+            allow_default_font=inputs.get("allow_default_font", False),
+        )
         audio_composer = AudioTrackComposer(cache=cache)
 
         temp_dir = tempfile.mkdtemp(prefix=TEMP_DIRECTORY_PREFIX)

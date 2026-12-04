@@ -31,7 +31,7 @@ Each result includes a media ID, absolute path, kind, duration in milliseconds, 
 openstoryline init first.mp4 second.jpg --output storyline.json --image-duration-ms 3000
 ```
 
-Videos initially use their complete duration. Images default to 3000 ms each. Clips appear in input order.
+Videos initially use their complete duration. Images default to 3000 ms each. Clips appear in input order. To replace an existing plan, pass `--force`; otherwise `init` leaves it untouched.
 
 ## 3. Understand and edit with the agent
 
@@ -85,7 +85,7 @@ Background music must start at zero and span the complete video timeline. The re
 openstoryline validate storyline.json
 ```
 
-Validation rejects unknown fields, duplicate IDs, missing files, invalid durations, reversed source ranges, and source ranges beyond known media duration. Relative media and font paths resolve from the plan directory. The normalized plan is printed as JSON.
+Validation rejects unknown fields, duplicate IDs, missing files, invalid durations, reversed source ranges, source ranges beyond known media duration, and subtitle/audio ranges beyond the final video duration. Relative media and font paths resolve from the plan directory. The normalized plan is printed as JSON.
 
 ## 5. Render
 
