@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from contextlib import redirect_stdout
+import io
 import json
 import sys
 from pathlib import Path
@@ -77,7 +79,8 @@ def main(argv: list[str] | None = None) -> int:
             from open_storyline.agent_cli.render import render_plan
 
             plan = load_plan(args.plan)
-            result = asyncio.run(render_plan(plan, args.output, force=args.force))
+            with redirect_stdout(io.StringIO()):
+                result = asyncio.run(render_plan(plan, args.output, force=args.force))
             _write_json(result)
         return 0
     except Exception as exc:

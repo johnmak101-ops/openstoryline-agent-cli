@@ -16,38 +16,9 @@ from open_storyline.nodes.node_manager import NodeManager
 
 from open_storyline.storage.file import FileCompressor
 from open_storyline.utils.logging import get_logger
+from open_storyline.utils.media_transport import should_inline_media_as_base64
 
 logger = get_logger(__name__)
-
-
-# Hosts that indicate Agent and MCP server are on the same machine (path-only, no base64). 0.0.0.0 for Docker.
-_LOCAL_CONNECT_HOSTS = frozenset({"127.0.0.1", "localhost", "::1", "0.0.0.0"})
-
-
-def should_inline_media_as_base64(server_cfg=None) -> bool:
-    """
-    Whether to inline media as base64 in MCP requests.
-    - inline_media "always" -> True (base64); "never" -> False (path-only); "auto" -> by connect_host.
-    - In "auto": connect_host in 127.0.0.1/localhost/::1/0.0.0.0 -> False (path-only), else True (base64).
-    """
-    if server_cfg is None:
-        return False
-    try:
-        mcp = getattr(server_cfg, "local_mcp_server", None)
-        if mcp is None:
-            return False
-        mode = getattr(mcp, "inline_media", "auto")
-        if mode == "always":
-            return True
-        if mode == "never":
-            return False
-        # auto
-        host = (getattr(mcp, "connect_host", None) or "").strip().lower()
-        if not host:
-            return False
-        return host not in _LOCAL_CONNECT_HOSTS
-    except Exception:
-        return False
 
 
 def compress_payload_to_base64(payload: Dict[str, List[Any]], server_cfg=None):

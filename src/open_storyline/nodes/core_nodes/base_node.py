@@ -14,7 +14,7 @@ from open_storyline.nodes.node_state import NodeState
 from open_storyline.storage.file import FileCompressor
 from open_storyline.utils.logging import get_logger
 from open_storyline.mcp.sampling_requester import LLMClient
-from open_storyline.mcp.hooks.node_interceptors import should_inline_media_as_base64
+from open_storyline.utils.media_transport import should_inline_media_as_base64
 
 logger = get_logger(__name__)
 

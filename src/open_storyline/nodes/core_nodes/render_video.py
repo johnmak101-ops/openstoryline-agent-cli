@@ -431,8 +431,6 @@ class PillowSubtitleRenderer:
         font_color: Tuple[int, int, int, int],
         **kwargs,
     ) -> List[ImageClip]:
-        if not self._font_path:
-            return []
         canvas_w, canvas_h = video_size
         scale = (canvas_h / SUBTITLE_BASE_HEIGHT_PX) if canvas_h > 0 else 1.0
 
@@ -691,8 +689,11 @@ class RenderVideoPipeline:
     def __init__(self, *, server_cache_dir: Path, font_info_path: Path) -> None:
         self._server_cache_dir = server_cache_dir
         self.font_info_path = font_info_path
-        with open(font_info_path, encoding='utf-8') as f:
-            self.font_info = json.load(f)
+        if font_info_path.is_file():
+            with open(font_info_path, encoding='utf-8') as f:
+                self.font_info = json.load(f)
+        else:
+            self.font_info = []
         self._fontname2path = {font['font_name']: font['font_path'] for font in self.font_info}
 
     async def render(self, *, node_state: NodeState, inputs: Dict[str, Any]) -> Dict[str, Any]:
@@ -737,13 +738,20 @@ class RenderVideoPipeline:
             bg_color=bg_color,
         )
         
-        font_path = self._fontname2path.get(text_rec[0]['font_name']) if len(text_rec) > 0 else None
+        font_path = inputs.get('font_path') or (self._fontname2path.get(text_rec[0]['font_name']) if len(text_rec) > 0 else None)
         subtitle_renderer = PillowSubtitleRenderer(font_path=font_path)
         audio_composer = AudioTrackComposer(cache=cache)
 
         temp_dir = tempfile.mkdtemp(prefix=TEMP_DIRECTORY_PREFIX)
-        output_name = f"output_{uuid.uuid4().hex[:8]}_{int(time.time() * 1000)}.mp4"
-        output_path = str((outputs_dir / output_name).resolve())
+        requested_output_path = inputs.get("output_path")
+        if requested_output_path:
+            requested_output = Path(requested_output_path).expanduser().resolve()
+            requested_output.parent.mkdir(parents=True, exist_ok=True)
+            output_name = requested_output.name
+            output_path = str(requested_output)
+        else:
+            output_name = f"output_{uuid.uuid4().hex[:8]}_{int(time.time() * 1000)}.mp4"
+            output_path = str((outputs_dir / output_name).resolve())
 
         clips_to_close: List[Any] = []
         subtitle_clips: List[Any] = []
@@ -760,7 +768,8 @@ class RenderVideoPipeline:
                 cache=cache,
                 canvas_size=output_canvas_size,
                 final_duration_s=final_duration_s,
-                transition_rec=transition_rec
+                transition_rec=transition_rec,
+                requested_fps=inputs.get("fps"),
             )
 
             # Build subtitle: add subtitle track on base video while `subtitle_clips` is not empty.
@@ -851,6 +860,7 @@ class RenderVideoPipeline:
         canvas_size: Tuple[int, int],
         final_duration_s: float,
         transition_rec: List[Dict[str,Any]],
+        requested_fps: float | None = None,
     ) -> Tuple[Any, List[Any], float]:
         # Force non-overlapping: concat only
         sorted_items = sorted(video_items, key=lambda x: float((x.get("timeline_window") or {}).get("start", 0.0)))
@@ -909,7 +919,7 @@ class RenderVideoPipeline:
                 base = self._get_transition_clip(base, transition_type, duration)
 
         fps_values = [float(it.get("fps")) for it in video_items if it.get("fps")]
-        output_fps = max(fps_values) if fps_values else float(getattr(base, "fps", None) or DEFAULT_OUTPUT_FPS)
+        output_fps = float(requested_fps or (max(fps_values) if fps_values else getattr(base, "fps", None) or DEFAULT_OUTPUT_FPS))
 
         return base, clips_to_close, output_fps
 
