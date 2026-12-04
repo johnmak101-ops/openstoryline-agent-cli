@@ -104,6 +104,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     validate_parser.add_argument("plan", type=Path, help="Edit plan JSON file.")
 
+    preview_parser = subparsers.add_parser(
+        "preview", help="Render a lightweight draft and create a timestamped contact sheet for agent vision review."
+    )
+    preview_parser.add_argument("plan", type=Path, help="Edit plan JSON file.")
+    preview_parser.add_argument("--output", type=Path, required=True, help="Preview JPEG or PNG path.")
+    preview_parser.add_argument("--at", help="Comma-separated timestamps in milliseconds; defaults to quartiles.")
+    preview_parser.add_argument("--force", action="store_true", help="Replace an existing preview.")
+
     audit_parser = subparsers.add_parser(
         "audit", help="Check storyboard completeness, text contrast, subtitle density, and overlay restraint."
     )
@@ -155,6 +163,19 @@ def main(argv: list[str] | None = None) -> int:
             _write_json(EditPlan.model_json_schema())
         elif args.command == "validate":
             _write_json(load_plan(args.plan).model_dump(mode="json"))
+        elif args.command == "preview":
+            from open_storyline.agent_cli.preview import parse_timestamps, preview_plan
+            from open_storyline.agent_cli.quality import audit_plan
+
+            plan = load_plan(args.plan)
+            report = audit_plan(plan)
+            if report["status"] == "fail":
+                raise ValueError("Quality audit failed; run openstoryline audit before preview.")
+            duration_ms = sum(clip.duration_ms for clip in plan.clips)
+            timestamps = parse_timestamps(args.at, duration_ms)
+            with redirect_stdout(io.StringIO()):
+                result = asyncio.run(preview_plan(plan, args.output, timestamps, force=args.force))
+            _write_json(result)
         elif args.command == "audit":
             from open_storyline.agent_cli.quality import audit_plan
 
