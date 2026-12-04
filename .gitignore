@@ -14,6 +14,7 @@ env/
 .env/
 .conda/
 .hypothesis/
+.superpowers/
 
 # 构建 / 发布产物
 build/

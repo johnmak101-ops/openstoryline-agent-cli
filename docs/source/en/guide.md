@@ -1,5 +1,7 @@
 # OpenStoryline User Guide
 
+> This guide describes the original web/MCP/LangChain application. For the keyless CLI, see [Agent CLI Guide](../../agent-cli.md).
+
 ---
 
 ## 0. Environment Setup

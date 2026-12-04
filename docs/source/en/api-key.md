@@ -1,5 +1,7 @@
 # API Key Configuration Guide
 
+> This guide applies only to the original web/MCP/LangChain application. The `openstoryline` agent CLI is keyless; see [Agent CLI Guide](../../agent-cli.md).
+
 ## 1. Large Language Model (LLM)
 
 ### Using DeepSeek as an Example
