@@ -101,9 +101,37 @@ Successful commands print JSON to stdout. Diagnostics go to stderr, and failures
 
 Relative source paths resolve from the plan file's directory. Captions are agent-supplied metadata; the renderer does not send them to a model.
 
+## Use-case demos and visual quality
+
+Use `demo-init` when the goal is a product or feature demo. It adds an audience brief and a storyboard skeleton to the plan. The included `.claude/skills/openstoryline-use-case-demo` skill directs the agent to capture real product evidence, complete the storyboard, review assets visually, and inspect a rendered preview.
+
+```bash
+openstoryline demo-init product-recording.mp4 --output demo.json \
+  --audience "Operations managers" \
+  --message "Reports without manual setup" \
+  --cta "Try the sample project" \
+  --use-case "Create report" \
+  --use-case "Share result"
+
+# Register and visually compare local stickers/elements.
+openstoryline assets add arrow.png --id arrow_red --kind sticker \
+  --tags arrow,pointer --style minimal --license CC0
+openstoryline assets search arrow
+openstoryline assets contact-sheet --query arrow --output assets.jpg
+
+# Complete demo.json, then run automated checks and generate a visual preview.
+openstoryline audit demo.json
+openstoryline preview demo.json --output preview.jpg
+openstoryline render demo.json --output demo.mp4
+```
+
+Plans support still-image overlays with normalized position, width, opacity, rotation, timing, role, and stacking order. The audit checks storyboard completeness, real clip observations, subtitle contrast and density, and overlapping decorative overlays. Automated checks do not replace the agent's visual preview review.
+
+Guidance is informed by [Atlassian's product-demo practices](https://www.atlassian.com/blog/loom/product-demonstration) and the [W3C text-contrast baseline](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html).
+
 ## Keyless scope
 
-The CLI supports local video/images, trimming and ordering, playback-duration changes, subtitles, source audio, local voiceover files, and background music. Background music must span the full video and is looped or trimmed to fit.
+The CLI supports local video/images, trimming and ordering, playback-duration changes, subtitles, still-image stickers/overlays, source audio, local voiceover files, background music, asset search, and rendered contact-sheet previews. Background music must span the full video and is looped or trimmed to fit.
 
 Hosted script generation, Pexels search, cloud speech synthesis, and AI-generated transitions are intentionally outside the keyless CLI. Supply any needed media or audio as local files. The upstream web/MCP application remains in the repository for users who want the original hosted-model workflow; its dependencies and API-key requirements do not apply to this CLI.
 

@@ -131,3 +131,92 @@ Colors are JSON arrays: background `[R,G,B]`; subtitle and stroke colors `[R,G,B
 ## Hosted features
 
 The upstream repository also contains a web/MCP/LangChain application. That separate workflow can use hosted LLM, VLM, Pexels, TTS, and AI-transition providers. None is started or configured by this CLI. For the original application, use `requirements.txt` and the upstream documentation instead of the CLI-only installation.
+
+## Use-case demos
+
+`demo-init` extends a normal plan with a `demo` brief and a `storyboard` skeleton:
+
+```bash
+openstoryline demo-init product.mp4 --output demo.json \
+  --audience "Operations managers" \
+  --message "Reports without manual setup" \
+  --cta "Try the sample project" \
+  --use-case "Create report" \
+  --use-case "Share result" \
+  --reference "https://example.com/reference-demo"
+```
+
+A demo brief accepts at most three use cases and defaults to `require_real_product: true`. Complete each storyboard scene with existing `clip_ids`, a `viewer_takeaway`, and concrete `visual_proof`. Add agent-written visual observations to every clip's `caption`.
+
+Use-case scenes must remain in the same order as `demo.use_cases`, with matching viewer takeaways. `audit` rejects incomplete scenes and uncaptioned clips. These checks support, but cannot prove, semantic accuracy; the agent must inspect the actual product and preview.
+
+The repository includes `.claude/skills/openstoryline-use-case-demo/SKILL.md`, which provides the complete agent workflow and editorial constraints. It uses real product evidence and restrained visuals rather than generic stock-footage proof.
+
+## Asset registry
+
+The registry is a local JSON file, defaulting to `assets.json`. Registration does not copy or upload the source.
+
+```bash
+openstoryline assets add arrow.png --registry assets.json --id arrow_red \
+  --kind sticker --tags arrow,pointer --style minimal,flat \
+  --license CC0 --source-url "https://example.com/arrow"
+
+openstoryline assets list --registry assets.json --kind sticker
+openstoryline assets search arrow --registry assets.json --style minimal
+openstoryline assets contact-sheet --registry assets.json --query arrow --output assets.jpg
+```
+
+Kinds are `sticker`, `element`, `image`, `video`, `font`, and `music`. Search is deterministic: IDs, tags, styles, and kinds receive different match weights, and every query word must match. No match returns an empty list; the CLI never substitutes random assets.
+
+Contact sheets support visual `sticker`, `element`, and `image` assets. The agent should inspect the sheet with its own visual tools before choosing an asset. Record source URLs and licenses for externally discovered assets.
+
+## Still-image overlays
+
+Add `overlays` to a plan for stickers, callouts, or logos:
+
+```json
+{
+  "id": "focus_arrow",
+  "source": "assets/arrow.png",
+  "role": "annotation",
+  "start_ms": 1000,
+  "end_ms": 3000,
+  "position": {"x": 0.75, "y": 0.30},
+  "width_ratio": 0.12,
+  "opacity": 0.95,
+  "rotation": -10,
+  "z_index": 2
+}
+```
+
+PNG, JPEG, WebP, and BMP are supported. Position coordinates are normalized to the output canvas and identify the overlay's center. Width is relative to canvas width. Overlays must remain within the canvas and video duration. Layers are sorted by `z_index`; subtitles remain above overlays.
+
+Roles are `annotation`, `branding`, and `decoration`. Overlapping decorative overlays fail the audit. Use annotations to direct attention and omit decoration that does not improve comprehension.
+
+## Quality audit
+
+```bash
+openstoryline audit demo.json
+```
+
+The JSON report contains `status`, individual `checks`, and `visual_review_required`. A failed audit returns exit code 1 and blocks preview/render. Checks cover:
+
+- Subtitle text/stroke contrast against the 4.5:1 W3C normal-text baseline
+- Subtitles longer than 80 characters
+- Overlapping decorative overlays
+- Storyboard scenes missing clip IDs, takeaways, or visual proof
+- Use-case/storyboard order mapping
+- Missing agent-written clip observations
+
+These are deterministic editorial safeguards, not a claim of aesthetic quality or full accessibility compliance. Real video backgrounds and composition still require visual inspection.
+
+## Rendered visual preview
+
+```bash
+openstoryline preview demo.json --output preview.jpg
+openstoryline preview demo.json --output preview.jpg --at 0,1500,3000 --force
+```
+
+Preview renders a temporary draft at up to 640 pixels on the longest side, without audio, then creates a labeled contact sheet. `--at` accepts comma-separated millisecond timestamps within the video. Without `--at`, it samples the start and quartiles.
+
+The agent must open the preview with its visual tools and check product evidence, UI recognizability, text readability, collisions, consistency, pacing, and unnecessary decoration. A successful preview command only means the images were generated; it does not mean they were reviewed.

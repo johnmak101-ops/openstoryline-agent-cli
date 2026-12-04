@@ -33,6 +33,8 @@ openstoryline render storyline.json --output outputs/final.mp4
 
 成功时 stdout 输出 JSON；错误写入 stderr 并返回非零退出码。无需任何模型 API Key。
 
+针对产品或使用场景演示，可使用 `demo-init` 创建包含受众简报和分镜的计划，再使用 `assets` 检索和预览本地贴纸/元素，使用 `audit` 检查分镜完整性、字幕对比度及装饰密度，并通过 `preview` 生成真实渲染预览供 Agent 进行视觉复核。计划支持静态图片叠加的位置、尺寸、透明度、旋转、时间和层级设置。
+
 完整说明请参阅 [Agent CLI 指南](docs/agent-cli.md)。原始 Web/MCP/LangChain 应用仍保留在仓库中，但其依赖和 API Key 要求不适用于此 CLI。
 
 许可证：Apache License 2.0。详见 [LICENSE](LICENSE)。
