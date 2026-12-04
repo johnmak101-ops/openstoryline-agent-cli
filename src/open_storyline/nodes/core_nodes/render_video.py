@@ -684,6 +684,34 @@ class AudioTrackComposer:
         return min(end_s, max(0.0, duration - SUBCLIP_END_SAFETY_MARGIN_S))
 
 
+def build_overlay_clips(overlay_items: List[Dict[str, Any]], video_size: Tuple[int, int]) -> List[ImageClip]:
+    canvas_w, canvas_h = video_size
+    overlays: List[ImageClip] = []
+    for item in sorted(overlay_items, key=lambda value: value.get("z_index", 0)):
+        clip = ImageClip(item["source"])
+        width = max(2, round(canvas_w * item.get("width_ratio", 0.15)))
+        clip = clip.resized(width=width)
+        if item.get("opacity", 1.0) < 1.0:
+            clip = clip.with_opacity(item["opacity"])
+        if item.get("rotation", 0):
+            clip = clip.rotated(item["rotation"], expand=True)
+
+        center_x = item["position"]["x"] * canvas_w
+        center_y = item["position"]["y"] * canvas_h
+        left = round(center_x - clip.w / 2)
+        top = round(center_y - clip.h / 2)
+        if left < 0 or top < 0 or left + clip.w > canvas_w or top + clip.h > canvas_h:
+            close_quietly(clip)
+            raise ValueError(f"overlay {item.get('id')} extends beyond the output canvas")
+
+        duration_s = milliseconds_to_seconds(item["end_ms"] - item["start_ms"])
+        clip = clip.with_position((left, top)).with_start(
+            milliseconds_to_seconds(item["start_ms"])
+        ).with_duration(duration_s)
+        overlays.append(clip)
+    return overlays
+
+
 # =============================================================================
 # Pipeline (non-overlapping visuals + subtitle overlay)
 # =============================================================================
@@ -725,6 +753,7 @@ class RenderVideoPipeline:
 
         video_items = tracks.get("video", []) or []
         subtitle_items = tracks.get("subtitles", []) or []
+        overlay_items = inputs.get("overlays", []) or []
         voiceover_items = tracks.get("voiceover", []) or []
         bgm_items = tracks.get("bgm", []) or []
 
@@ -760,6 +789,7 @@ class RenderVideoPipeline:
             output_path = str((outputs_dir / output_name).resolve())
 
         clips_to_close: List[Any] = []
+        overlay_clips: List[Any] = []
         subtitle_clips: List[Any] = []
         base_clip = None
         final_clip = None
@@ -778,6 +808,8 @@ class RenderVideoPipeline:
                 requested_fps=inputs.get("fps"),
             )
 
+            overlay_clips = build_overlay_clips(overlay_items, output_canvas_size)
+
             # Build subtitle: add subtitle track on base video while `subtitle_clips` is not empty.
             subtitle_clips = subtitle_renderer.render(
                 subtitle_items, 
@@ -788,8 +820,8 @@ class RenderVideoPipeline:
                 stroke_width=stroke_width,
                 stroke_color=stroke_color,
             )
-            if subtitle_clips:
-                final_clip = CompositeVideoClip([base_clip, *subtitle_clips]).with_duration(final_duration_s)
+            if overlay_clips or subtitle_clips:
+                final_clip = CompositeVideoClip([base_clip, *overlay_clips, *subtitle_clips]).with_duration(final_duration_s)
             else:
                 final_clip: CompositeVideoClip = base_clip
 
@@ -844,6 +876,8 @@ class RenderVideoPipeline:
             }
 
         finally:
+            for c in overlay_clips:
+                close_quietly(c)
             for c in subtitle_clips:
                 close_quietly(c)
             for c in clips_to_close:

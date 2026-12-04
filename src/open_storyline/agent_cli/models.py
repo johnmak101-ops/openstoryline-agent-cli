@@ -85,6 +85,32 @@ class RenderSettings(CliModel):
     video_volume_scale: float = Field(default=1.0, ge=0, le=3)
 
 
+class OverlayPosition(CliModel):
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+
+
+class OverlayPlan(CliModel):
+    id: str = Field(min_length=1)
+    source: str = Field(min_length=1)
+    role: Literal["annotation", "branding", "decoration"] = "annotation"
+    start_ms: int = Field(ge=0)
+    end_ms: int = Field(gt=0)
+    position: OverlayPosition = Field(default_factory=lambda: OverlayPosition(x=0.5, y=0.5))
+    width_ratio: float = Field(default=0.15, gt=0, le=1)
+    opacity: float = Field(default=1.0, gt=0, le=1)
+    rotation: float = Field(default=0, ge=-360, le=360)
+    z_index: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def validate_overlay(self):
+        if self.end_ms <= self.start_ms:
+            raise ValueError("end_ms must be greater than start_ms")
+        if Path(self.source).suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".bmp"}:
+            raise ValueError("overlays currently support still PNG, JPEG, WebP, and BMP images")
+        return self
+
+
 class DemoBrief(CliModel):
     audience: str = Field(min_length=1)
     message: str = Field(min_length=1)
@@ -111,6 +137,7 @@ class EditPlan(CliModel):
     clips: list[ClipPlan] = Field(min_length=1)
     demo: DemoBrief | None = None
     storyboard: list[StoryboardScene] = Field(default_factory=list)
+    overlays: list[OverlayPlan] = Field(default_factory=list)
     subtitles: list[SubtitlePlan] = Field(default_factory=list)
     audio: list[AudioPlan] = Field(default_factory=list)
     render: RenderSettings = Field(default_factory=RenderSettings)
@@ -124,6 +151,10 @@ class EditPlan(CliModel):
         if len(audio_ids) != len(set(audio_ids)):
             raise ValueError("audio IDs must be unique")
 
+        overlay_ids = [overlay.id for overlay in self.overlays]
+        if len(overlay_ids) != len(set(overlay_ids)):
+            raise ValueError("overlay IDs must be unique")
+
         scene_ids = [scene.scene_id for scene in self.storyboard]
         if len(scene_ids) != len(set(scene_ids)):
             raise ValueError("storyboard scene IDs must be unique")
@@ -134,6 +165,9 @@ class EditPlan(CliModel):
                     raise ValueError(f"storyboard scene {scene.scene_id} references unknown clip {clip_id}")
 
         total_duration = sum(clip.duration_ms for clip in self.clips)
+        for overlay in self.overlays:
+            if overlay.end_ms > total_duration:
+                raise ValueError("overlay end_ms exceeds the video duration")
         for subtitle in self.subtitles:
             if subtitle.end_ms > total_duration:
                 raise ValueError("subtitle end_ms exceeds the video duration")
@@ -168,6 +202,8 @@ def load_plan(path: Path) -> EditPlan:
         clip.source = _resolve_source(clip.source, base_dir)
     for audio in plan.audio:
         audio.source = _resolve_source(audio.source, base_dir)
+    for overlay in plan.overlays:
+        overlay.source = _resolve_source(overlay.source, base_dir)
     if plan.render.font_path:
         plan.render.font_path = _resolve_source(plan.render.font_path, base_dir)
     return plan

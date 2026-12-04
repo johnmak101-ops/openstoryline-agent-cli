@@ -104,6 +104,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     validate_parser.add_argument("plan", type=Path, help="Edit plan JSON file.")
 
+    audit_parser = subparsers.add_parser(
+        "audit", help="Check storyboard completeness, text contrast, subtitle density, and overlay restraint."
+    )
+    audit_parser.add_argument("plan", type=Path, help="Edit plan JSON file.")
+
     render_parser = subparsers.add_parser(
         "render", help="Render an edit plan to MP4 locally without model API keys."
     )
@@ -150,10 +155,21 @@ def main(argv: list[str] | None = None) -> int:
             _write_json(EditPlan.model_json_schema())
         elif args.command == "validate":
             _write_json(load_plan(args.plan).model_dump(mode="json"))
+        elif args.command == "audit":
+            from open_storyline.agent_cli.quality import audit_plan
+
+            report = audit_plan(load_plan(args.plan))
+            _write_json(report)
+            return 1 if report["status"] == "fail" else 0
         elif args.command == "render":
+            from open_storyline.agent_cli.quality import audit_plan
             from open_storyline.agent_cli.render import render_plan
 
             plan = load_plan(args.plan)
+            report = audit_plan(plan)
+            if report["status"] == "fail":
+                failed = ", ".join(check["id"] for check in report["checks"] if check["status"] == "fail")
+                raise ValueError(f"Quality audit failed: {failed}. Run openstoryline audit for details.")
             with redirect_stdout(io.StringIO()):
                 result = asyncio.run(render_plan(plan, args.output, force=args.force))
             _write_json(result)

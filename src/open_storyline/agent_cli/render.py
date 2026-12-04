@@ -107,6 +107,7 @@ async def render_plan(plan: EditPlan, output: Path, force: bool = False) -> dict
     inputs = {
         "load_media": {"videos": [], "images": []},
         "plan_timeline": {"tracks": _tracks(plan)},
+        "overlays": [overlay.model_dump(mode="json") for overlay in plan.overlays],
         "transition_rec": [],
         "text_rec": [],
         "allow_default_font": True,
