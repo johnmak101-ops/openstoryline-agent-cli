@@ -61,6 +61,42 @@ def build_parser() -> argparse.ArgumentParser:
     demo_parser.add_argument("--tone", default="Clear, restrained, and benefit-led")
     demo_parser.add_argument("--reference", action="append", default=[], help="Reference demo URL or local path; repeatable.")
 
+    assets_parser = subparsers.add_parser(
+        "assets", help="Register, search, and visually compare local media elements and stickers."
+    )
+    assets_subparsers = assets_parser.add_subparsers(dest="assets_command", required=True)
+
+    def add_registry_argument(command_parser):
+        command_parser.add_argument("--registry", type=Path, default=Path("assets.json"))
+
+    add_asset_parser = assets_subparsers.add_parser("add", help="Register a local asset without copying it.")
+    add_registry_argument(add_asset_parser)
+    add_asset_parser.add_argument("source", type=Path)
+    add_asset_parser.add_argument("--id", required=True)
+    add_asset_parser.add_argument("--kind", required=True, choices=sorted(["sticker", "element", "image", "video", "font", "music"]))
+    add_asset_parser.add_argument("--tags", default="", help="Comma-separated descriptive tags.")
+    add_asset_parser.add_argument("--style", default="", help="Comma-separated visual-style tags.")
+    add_asset_parser.add_argument("--license", default="unspecified")
+    add_asset_parser.add_argument("--source-url", default="")
+
+    for name in ("list", "search"):
+        command_parser = assets_subparsers.add_parser(name, help=f"{name.capitalize} registered assets.")
+        add_registry_argument(command_parser)
+        command_parser.add_argument("--kind", choices=sorted(["sticker", "element", "image", "video", "font", "music"]))
+        command_parser.add_argument("--tag")
+        command_parser.add_argument("--style")
+        if name == "search":
+            command_parser.add_argument("query")
+
+    contact_parser = assets_subparsers.add_parser("contact-sheet", help="Create a labeled visual grid of matching assets.")
+    add_registry_argument(contact_parser)
+    contact_parser.add_argument("--query", default="")
+    contact_parser.add_argument("--kind", choices=["sticker", "element", "image"])
+    contact_parser.add_argument("--tag")
+    contact_parser.add_argument("--style")
+    contact_parser.add_argument("--columns", type=int, default=4)
+    contact_parser.add_argument("--output", type=Path, required=True)
+
     subparsers.add_parser("schema", help="Print the JSON Schema for an edit plan.")
 
     validate_parser = subparsers.add_parser(
@@ -106,6 +142,10 @@ def main(argv: list[str] | None = None) -> int:
                 ))
                 plan.storyboard = scenes
             _write_json(plan.model_dump(mode="json"), args.output)
+        elif args.command == "assets":
+            from open_storyline.agent_cli.assets import run_assets
+
+            _write_json(run_assets(args))
         elif args.command == "schema":
             _write_json(EditPlan.model_json_schema())
         elif args.command == "validate":
