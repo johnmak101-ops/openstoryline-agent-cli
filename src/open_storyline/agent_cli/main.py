@@ -149,6 +149,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     render_parser.add_argument("plan", type=Path, help="Validated edit plan JSON file.")
     render_parser.add_argument("--output", type=Path, required=True, help="Destination MP4 path.")
+    render_parser.add_argument("--backend", choices=["builtin", "motion-graphics"], default="builtin")
     render_parser.add_argument("--force", action="store_true", help="Replace an existing output file.")
 
     return parser
@@ -254,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
                 failed = ", ".join(check["id"] for check in report["checks"] if check["status"] == "fail")
                 raise ValueError(f"Quality audit failed: {failed}. Run openstoryline audit for details.")
             with redirect_stdout(io.StringIO()):
-                result = asyncio.run(render_plan(plan, args.output, force=args.force))
+                result = asyncio.run(render_plan(plan, args.output, force=args.force, backend=args.backend))
             _write_json(result)
         return 0
     except Exception as exc:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 from pathlib import Path
 
 
@@ -75,6 +76,18 @@ _CATALOG = [
 ]
 
 
+def find_integration_executable(name: str, env: dict[str, str] | None = None) -> str | None:
+    env = dict(os.environ) if env is None else env
+    resolved = shutil.which(name, path=env.get("PATH"))
+    if resolved:
+        return resolved
+    for suffix in (".exe", ".cmd", ""):
+        candidate = Path(sys.executable).parent / f"{name}{suffix}"
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
 def integration_catalog() -> list[dict]:
     return [dict(item) for item in _CATALOG]
 
@@ -99,7 +112,7 @@ def discover_integrations(env: dict[str, str] | None = None, cwd: Path | None = 
 
     for spec in _CATALOG:
         executable = next(
-            (resolved for name in spec["executables"] if (resolved := shutil.which(name, path=env.get("PATH")))),
+            (resolved for name in spec["executables"] if (resolved := find_integration_executable(name, env))),
             None,
         )
         skill_paths = []

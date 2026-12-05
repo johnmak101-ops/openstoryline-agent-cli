@@ -94,14 +94,22 @@ def _tracks(plan: EditPlan) -> dict:
     return {"video": video, "subtitles": subtitles, "voiceover": voiceover, "bgm": bgm}
 
 
-async def render_plan(plan: EditPlan, output: Path, force: bool = False) -> dict:
-    from open_storyline.nodes.core_nodes.render_video import RenderVideoPipeline
-
+async def render_plan(plan: EditPlan, output: Path, force: bool = False, backend: str = "builtin") -> dict:
     output = output.expanduser().resolve()
     if output.suffix.lower() != ".mp4":
         raise ValueError("output must use the .mp4 extension")
     if output.exists() and not force:
         raise FileExistsError(f"Output already exists: {output}. Use --force to replace it.")
+    if backend == "motion-graphics":
+        from open_storyline.agent_cli.external_backend import render_with_motion_graphics
+
+        return await render_with_motion_graphics(plan, output, force=force)
+    if backend != "builtin":
+        raise ValueError(f"Unknown render backend: {backend}")
+
+    from open_storyline.nodes.core_nodes.render_video import RenderVideoPipeline
+
+    output = output.expanduser().resolve()
 
     settings = plan.render
     inputs = {
