@@ -128,6 +128,10 @@ Colors are JSON arrays: background `[R,G,B]`; subtitle and stroke colors `[R,G,B
 - Argument-parser errors use argparse's normal help/error output.
 - MoviePy and registry logging are kept away from the render command's JSON stdout.
 
+## Optional ecosystem integrations
+
+Use `integrations list` and `integrations doctor` to discover optional local renderers and agent skills. See [integration setup, external backend limits, frame evidence, and capability routing](integrations.md).
+
 ## Hosted features
 
 The upstream repository also contains a web/MCP/LangChain application. That separate workflow can use hosted LLM, VLM, Pexels, TTS, and AI-transition providers. None is started or configured by this CLI. For the original application, use `requirements.txt` and the upstream documentation instead of the CLI-only installation.
@@ -189,7 +193,7 @@ Add `overlays` to a plan for stickers, callouts, or logos:
 }
 ```
 
-PNG, JPEG, WebP, and BMP are supported. Position coordinates are normalized to the output canvas and identify the overlay's center. Width is relative to canvas width. Overlays must remain within the canvas and video duration. Layers are sorted by `z_index`; subtitles remain above overlays.
+PNG, JPEG, WebP, BMP, and animated WebP/GIF are supported. Position coordinates are normalized to the output canvas and identify the overlay's center. Width is relative to canvas width. Overlays must remain within the canvas and video duration. Layers are sorted by `z_index`; subtitles remain above overlays.
 
 Roles are `annotation`, `branding`, and `decoration`. Overlapping decorative overlays fail the audit. Use annotations to direct attention and omit decoration that does not improve comprehension.
 

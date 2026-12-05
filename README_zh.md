@@ -35,7 +35,9 @@ openstoryline render storyline.json --output outputs/final.mp4
 
 針對產品或使用場景演示，可使用 `demo-init` 創建包含受眾簡報和分鏡的計劃。必要的 `grill-user` Skill 會先檢查代碼庫及已有資料，再逐項釐清受眾、使用場景、真實證據、風格參考、品牌限制及成功標準；全自動模式下作出的選擇會明確記錄為假設。完成 `creative-direction.json` 後，可通過 `demo-init --direction` 直接套用，並由 `audit` 阻止未確認方向及未解決問題。
 
-可再使用 `assets` 檢索和預覽本地貼紙/元素，使用 `audit` 檢查分鏡完整性、字幕對比度及裝飾密度，並通過 `preview` 生成真實渲染預覽供 Agent 進行視覺複核。計劃支持靜態圖片疊加的位置、尺寸、透明度、旋轉、時間和層級設置。
+可再使用 `assets` 檢索和預覽本地貼紙/元素，使用 `audit` 檢查分鏡完整性、字幕對比度及裝飾密度，並通過 `preview` 生成真實渲染預覽供 Agent 進行視覺複核。計劃支援靜態圖片及 Animated WebP/GIF 疊加的位置、尺寸、透明度、旋轉、時間和層級設定。
+
+`integrations list` 及 `integrations doctor` 可探索可選的 FFmpeg、動態圖形、貼紙、影片理解及品質檢查工具。`frames` 可為只有圖片理解能力的 Agent 抽取具時間戳的畫面，並以 `understanding_method`、`understanding_status` 及 `evidence` 記錄證據來源。外部專案不作捆綁，本地及免 API Key 路徑仍是預設選擇。
 
 完整說明請參閱 [Agent CLI 指南](docs/agent-cli.md)。原始 Web/MCP/LangChain 應用仍保留在倉庫中，但其依賴和 API Key 要求不適用於此 CLI。
 

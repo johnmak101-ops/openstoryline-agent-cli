@@ -17,7 +17,7 @@ Reviewed as design research for the keyless agent CLI. These projects are not bu
 
 [tentenco/awesome-video-agent-skills](https://github.com/tentenco/awesome-video-agent-skills) provided a broad map of agent studios, rendering engines, timeline editors, director skills, storyboards, and QC tools. Its claims and rankings were used only as discovery leads; the table above links primary repositories inspected directly.
 
-## Deliberate non-changes
+## Research-phase non-changes
 
 - Did not replace MoviePy with a browser/React renderer.
 - Did not install external skills or execute their setup scripts.
@@ -31,3 +31,9 @@ Reviewed as design research for the keyless agent CLI. These projects are not bu
 2. **Remotion** when React component reuse justifies its build and licensing requirements.
 3. **Shot-level QC** inspired by reelbench for cut detection, per-shot frames, and richer machine evidence.
 4. **Real product component mounting** for teams whose repositories can support isolated rendering without inventing UI.
+
+## Adoption update
+
+The project now includes read-only integration discovery, an optional typed `motion-graphics` backend, animated WebP/GIF overlays, frame extraction, and explicit evidence provenance. External projects remain optional and are not bundled. The `openstoryline-ecosystem` skill routes between them and built-in fallbacks.
+
+The real `motion-graphics` backend has been verified locally on Windows using its primary repository and a local `ffmpeg-skill` checkout. No hosted provider or API key was used.

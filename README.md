@@ -127,7 +127,20 @@ openstoryline preview demo.json --output preview.jpg
 openstoryline render demo.json --output demo.mp4
 ```
 
-Plans support still-image overlays with normalized position, width, opacity, rotation, timing, role, and stacking order. The audit checks storyboard completeness, real clip observations, subtitle contrast and density, and overlapping decorative overlays. Automated checks do not replace the agent's visual preview review.
+Plans support still-image and Animated WebP/GIF overlays with normalized position, width, opacity, rotation, timing, role, and stacking order. The audit checks storyboard completeness, evidence provenance, real clip observations, subtitle contrast and density, and overlapping decorative overlays. Automated checks do not replace the agent's visual preview review.
+
+## Optional ecosystem integrations
+
+Discover local video tools and agent skills without executing them:
+
+```bash
+openstoryline integrations list
+openstoryline integrations doctor
+```
+
+Optional adapters cover `ffmpeg-skill`, `motion-graphics-skill`, `motion-sticker-pack`, `motion-pack`, `watch`, and `open-edits`. The CLI also provides frame extraction for image-only agents and an explicit `render --backend motion-graphics` route with a typed graphics contract.
+
+See [integration setup and capability boundaries](docs/integrations.md). External projects are optional and are not bundled; local/keyless routes remain the default.
 
 Guidance is informed by [Atlassian's product-demo practices](https://www.atlassian.com/blog/loom/product-demonstration) and the [W3C text-contrast baseline](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html). See [related open-source video projects](docs/related-projects.md) for the GitHub research behind the director, deterministic rendering, and QC patterns.
 

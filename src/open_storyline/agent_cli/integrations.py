@@ -77,10 +77,13 @@ _CATALOG = [
 
 
 def find_integration_executable(name: str, env: dict[str, str] | None = None) -> str | None:
+    explicit_environment = env is not None
     env = dict(os.environ) if env is None else env
     resolved = shutil.which(name, path=env.get("PATH"))
     if resolved:
         return resolved
+    if explicit_environment:
+        return None
     for suffix in (".exe", ".cmd", ""):
         candidate = Path(sys.executable).parent / f"{name}{suffix}"
         if candidate.is_file():
