@@ -6,10 +6,11 @@ import asyncio
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import json
+from bisect import bisect_right
 
 import numpy as np
 from open_storyline.utils.logging import MCPMoviePyLogger
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageSequence
 from open_storyline.utils.register import NODE_REGISTRY
 
 # MoviePy import compatibility (v2 preferred)
@@ -684,11 +685,52 @@ class AudioTrackComposer:
         return min(end_s, max(0.0, duration - SUBCLIP_END_SAFETY_MARGIN_S))
 
 
-def build_overlay_clips(overlay_items: List[Dict[str, Any]], video_size: Tuple[int, int]) -> List[ImageClip]:
+def _is_animated_image(path: str) -> bool:
+    if Path(path).suffix.lower() == ".gif":
+        return True
+    if Path(path).suffix.lower() != ".webp":
+        return False
+    try:
+        with Image.open(path) as image:
+            return bool(getattr(image, "is_animated", False))
+    except Exception:
+        return False
+
+
+def _animated_image_clip(path: str, duration_s: float) -> VideoClip:
+    frames = []
+    frame_ends = []
+    elapsed = 0.0
+    with Image.open(path) as image:
+        for frame in ImageSequence.Iterator(image):
+            frames.append(np.array(frame.convert("RGBA"), dtype=np.uint8))
+            elapsed += max(0.001, frame.info.get("duration", 100) / 1000.0)
+            frame_ends.append(elapsed)
+    if not frames or elapsed <= 0:
+        raise ValueError(f"animated overlay has no readable frames: {path}")
+
+    def frame_at(t: float) -> np.ndarray:
+        index = min(len(frames) - 1, max(0, bisect_right(frame_ends, t % elapsed)))
+        return frames[index]
+
+    video = VideoClip(frame_function=lambda t: frame_at(t)[:, :, :3], duration=duration_s)
+    mask = VideoClip(
+        frame_function=lambda t: frame_at(t)[:, :, 3].astype(np.float32) / 255.0,
+        is_mask=True,
+        duration=duration_s,
+    )
+    return video.with_mask(mask)
+
+
+def build_overlay_clips(overlay_items: List[Dict[str, Any]], video_size: Tuple[int, int]) -> List[Any]:
     canvas_w, canvas_h = video_size
-    overlays: List[ImageClip] = []
+    overlays: List[Any] = []
     for item in sorted(overlay_items, key=lambda value: value.get("z_index", 0)):
-        clip = ImageClip(item["source"])
+        duration_s = milliseconds_to_seconds(item["end_ms"] - item["start_ms"])
+        if _is_animated_image(item["source"]):
+            clip = _animated_image_clip(item["source"], duration_s)
+        else:
+            clip = ImageClip(item["source"])
         width = max(2, round(canvas_w * item.get("width_ratio", 0.15)))
         clip = clip.resized(width=width)
         if item.get("opacity", 1.0) < 1.0:

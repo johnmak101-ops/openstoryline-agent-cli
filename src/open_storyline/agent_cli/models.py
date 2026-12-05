@@ -23,6 +23,11 @@ class ClipPlan(CliModel):
     height: int = Field(default=1024, gt=0)
     fps: float | None = Field(default=None, ge=0)
     source_duration_ms: int = Field(default=0, ge=0)
+    understanding_method: Literal[
+        "native_video", "extracted_frames", "audio_transcript", "user_supplied", "metadata_only", "unknown"
+    ] = "unknown"
+    understanding_status: Literal["observed", "user_confirmed", "inferred", "unknown"] = "unknown"
+    evidence: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def validate_source_window(self):
@@ -106,8 +111,8 @@ class OverlayPlan(CliModel):
     def validate_overlay(self):
         if self.end_ms <= self.start_ms:
             raise ValueError("end_ms must be greater than start_ms")
-        if Path(self.source).suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".bmp"}:
-            raise ValueError("overlays currently support still PNG, JPEG, WebP, and BMP images")
+        if Path(self.source).suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"}:
+            raise ValueError("overlays support still PNG, JPEG, WebP, BMP and animated WebP/GIF images")
         return self
 
 
@@ -238,6 +243,8 @@ def load_plan(path: Path) -> EditPlan:
         audio.source = _resolve_source(audio.source, base_dir)
     for overlay in plan.overlays:
         overlay.source = _resolve_source(overlay.source, base_dir)
+    for clip in plan.clips:
+        clip.evidence = [_resolve_source(evidence, base_dir) for evidence in clip.evidence]
     if plan.render.font_path:
         plan.render.font_path = _resolve_source(plan.render.font_path, base_dir)
     return plan

@@ -44,6 +44,17 @@ def build_parser() -> argparse.ArgumentParser:
     inspect_parser.add_argument("media", nargs="+", type=Path, help="Video or image paths.")
     inspect_parser.add_argument("--output", type=Path, help="Also write the JSON inventory here.")
 
+    frames_parser = subparsers.add_parser(
+        "frames", help="Extract timestamped frames for image-only agents; performs no recognition."
+    )
+    frames_parser.add_argument("source", type=Path, help="Source video.")
+    frames_parser.add_argument("--output", type=Path, required=True, help="Frame output directory.")
+    frames_parser.add_argument("--at", help="Comma-separated millisecond timestamps; defaults to quartiles.")
+    frames_parser.add_argument("--fps", type=float, help="Sample at fixed frames per second instead of --at.")
+    frames_parser.add_argument("--max-frames", type=int, default=24)
+    frames_parser.add_argument("--width", type=int, default=640, help="Frame width while preserving aspect ratio.")
+    frames_parser.add_argument("--force", action="store_true", help="Allow writing into a non-empty frame directory.")
+
     init_parser = subparsers.add_parser(
         "init", help="Create a sequential JSON edit plan from local videos and images."
     )
@@ -148,6 +159,13 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "inspect":
             _write_json({"media": probe_media(args.media)}, args.output)
+        elif args.command == "frames":
+            from open_storyline.agent_cli.frames import extract_frames
+
+            _write_json(extract_frames(
+                args.source, args.output, at=args.at, fps=args.fps,
+                max_frames=args.max_frames, width=args.width, force=args.force,
+            ))
         elif args.command in {"init", "demo-init"}:
             if args.output.exists() and not args.force:
                 raise FileExistsError(f"Plan already exists: {args.output}. Use --force to replace it.")

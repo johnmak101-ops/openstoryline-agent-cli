@@ -119,6 +119,25 @@ def audit_plan(plan: EditPlan) -> dict:
             "fail" if uncaptioned else "pass",
             f"Clips need agent-written visual observations: {', '.join(uncaptioned) or 'complete'}.",
         )
+
+        evidence_problems = []
+        for clip in plan.clips:
+            if clip.understanding_method == "unknown" or clip.understanding_status == "unknown":
+                evidence_problems.append(f"{clip.id}(missing method/status)")
+            elif clip.understanding_method in {"metadata_only", "audio_transcript"}:
+                evidence_problems.append(f"{clip.id}({clip.understanding_method} cannot prove visual claims)")
+            elif clip.understanding_status == "inferred":
+                evidence_problems.append(f"{clip.id}(inferred rather than observed or user-confirmed)")
+            elif clip.understanding_method in {"native_video", "extracted_frames"} and not clip.evidence:
+                evidence_problems.append(f"{clip.id}(missing evidence paths)")
+            elif clip.understanding_method == "user_supplied" and clip.understanding_status != "user_confirmed":
+                evidence_problems.append(f"{clip.id}(user-supplied evidence is not user-confirmed)")
+        _check(
+            checks,
+            "demo_evidence_provenance",
+            "fail" if evidence_problems else "pass",
+            f"Clip evidence validation: {', '.join(evidence_problems) or 'all clips have explicit evidence provenance'}.",
+        )
         _check(
             checks,
             "real_product_evidence",
