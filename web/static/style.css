@@ -76,7 +76,7 @@ body{
   --devbar-current: 0px;
   --right-offset: 0px;
 
-  /* 让 fixed 元素始终居中在内容区（左右侧边栏之间） */
+  /* 讓 fixed 元素始終居中在內容區（左右側邊欄之間） */
   --center-shift: calc((var(--content-offset) - var(--right-offset)) * 0.5);
 }
 
@@ -94,7 +94,7 @@ body.dev-mode.devbar-collapsed{
   --right-offset: var(--devbar-current);
 }
 
-/* 移动端：sidebar/devbar 采用 overlay，不挤压内容区 */
+/* 移動端：sidebar/devbar 採用 overlay，不擠壓內容區 */
 @media (max-width: 760px){
   body{ --content-offset: var(--sidebar-collapsed-w); }
   body.dev-mode,
@@ -108,7 +108,7 @@ body.dev-mode.devbar-collapsed{
   ::selection{ background: rgba(255,255,255,0.14); }
 }
 
-/* 主内容区给两侧栏预留空间 */
+/* 主內容區給兩側欄預留空間 */
 .main{
   margin-left: var(--content-offset);
   margin-right: var(--right-offset);
@@ -116,7 +116,7 @@ body.dev-mode.devbar-collapsed{
 }
 
 /* =========================================================
-   0) Sidebar：左侧可收起
+   0) Sidebar：左側可收起
    ========================================================= */
 .sidebar{
   position: fixed;
@@ -207,7 +207,7 @@ body.dev-mode.devbar-collapsed{
 }
 body.dev-mode.devbar-collapsed .devbar-sid{ display:none; }
 
-/* 收起态：变成窄轨道，隐藏文字 */
+/* 收起態：變成窄軌道，隱藏文字 */
 body.sidebar-collapsed .sidebar-inner{ padding: 12px 6px; }
 body.sidebar-collapsed .sidebar-action{
   width: 44px;
@@ -217,7 +217,7 @@ body.sidebar-collapsed .sidebar-action{
 }
 body.sidebar-collapsed .sidebar-action-text{ display:none; }
 
-/* 模型选择下拉框 */
+/* 模型選擇下拉框 */
 .sidebar-model{
   width: 100%;
   display: flex;
@@ -501,7 +501,7 @@ body.sidebar-collapsed .sidebar-model{ display: none; }
   color: var(--text);
 }
 
-/* 会话历史列表 */
+/* 會話歷史列表 */
 .session-history-list{
   margin-top: 4px;
   display: flex;
@@ -573,15 +573,15 @@ body.sidebar-collapsed .sidebar-model{ display: none; }
   gap: 8px;
 }
 
-/* 收起侧边栏时隐藏配置面板 */
+/* 收起側邊欄時隱藏配置面板 */
 body.sidebar-collapsed .sidebar-panel{ display: none; }
 
-/* flex 容器允许子项正确计算滚动高度 */
+/* flex 容器允許子項正確計算滾動高度 */
 .sidebar-inner{
-  min-height: 0;              /* 不加这个，很多浏览器下滚动区会失效 */
+  min-height: 0;              /* 不加這個，很多瀏覽器下滾動區會失效 */
 }
 
-/* 顶部固定区：不参与滚动，不允许被挤压 */
+/* 頂部固定區：不參與滾動，不允許被擠壓 */
 .sidebar-top{
   display: flex;
   flex-direction: column;
@@ -590,13 +590,13 @@ body.sidebar-collapsed .sidebar-panel{ display: none; }
   min-height: 0;
 }
 
-/* 滚动区：承载“模型配置 / TTS 配置”等长内容 */
+/* 滾動區：承載“模型配置 / TTS 配置”等長內容 */
 .sidebar-scroll{
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-bottom: 12px;       /* 避免最后一个输入框贴底被遮挡 */
+  padding-bottom: 12px;       /* 避免最後一個輸入框貼底被遮擋 */
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -617,7 +617,7 @@ body.sidebar-collapsed .sidebar-scroll{
 
 
 /* =========================================================
-   1) 顶部栏 Topbar
+   1) 頂部欄 Topbar
    ========================================================= */
 .topbar{
   position: sticky;
@@ -690,7 +690,7 @@ body.sidebar-collapsed .sidebar-scroll{
 }
 
 /* =========================================================
-   2) 聊天区
+   2) 聊天區
    ========================================================= */
 .chat{
   width: min(var(--maxw), calc(100% - 2rem));
@@ -699,7 +699,7 @@ body.sidebar-collapsed .sidebar-scroll{
 }
 #chat:empty{ padding: 0; }
 
-/* 空白页标题 */
+/* 空白頁標題 */
 .hero{
   display: none;
   position: fixed;
@@ -720,7 +720,7 @@ body.sidebar-collapsed .sidebar-scroll{
   letter-spacing: -0.03em;
 }
 
-/* 消息布局 */
+/* 消息佈局 */
 .msg{
   margin: 0;
   padding: 10px 0;
@@ -729,11 +729,11 @@ body.sidebar-collapsed .sidebar-scroll{
 .msg.assistant{ justify-content:flex-start; }
 .msg.user{ justify-content:flex-end; }
 
-/* 允许 flex 子项收缩（附件横向滚动的关键） */
+/* 允許 flex 子項收縮（附件橫向滾動的關鍵） */
 .msg.user > div,
 .msg.assistant > div{ min-width: 0; }
 
-/* 覆盖 JS inline max-width（建议从 JS 源头移除） */
+/* 覆蓋 JS inline max-width（建議從 JS 源頭移除） */
 .msg.user > div{
   max-width: min(70%, 560px) !important;
   min-width: 0;
@@ -801,7 +801,7 @@ body.sidebar-collapsed .sidebar-scroll{
   background: transparent;
 }
 
-/* Markdown 内容排版增强（assistant bubble 内） */
+/* Markdown 內容排版增強（assistant bubble 內） */
 .msg.assistant .bubble h1,
 .msg.assistant .bubble h2,
 .msg.assistant .bubble h3{
@@ -827,7 +827,7 @@ body.sidebar-collapsed .sidebar-scroll{
 }
 
 /* =========================================================
-   3) 附件缩略图（消息内 & 待发送素材）
+   3) 附件縮略圖（消息內 & 待發送素材）
    ========================================================= */
 .attach-row{
   display: flex;
@@ -835,7 +835,7 @@ body.sidebar-collapsed .sidebar-scroll{
   padding: 6px 0 0;
 }
 
-/* 两类素材条：不换行 + 横向滚动 + 移动端顺滑 */
+/* 兩類素材條：不換行 + 橫向滾動 + 移動端順滑 */
 .media-row,
 .attach-row{
   display: flex;
@@ -863,7 +863,7 @@ body.sidebar-collapsed .sidebar-scroll{
 .media-row::-webkit-scrollbar-track,
 .attach-row::-webkit-scrollbar-track{ background: transparent; }
 
-/* 用户消息附件：必须从左开始排版，保证可滚动 */
+/* 用戶消息附件：必須從左開始排版，保證可滾動 */
 .msg.user .attach-row{
   padding-top: 4px;
   justify-content: flex-start !important;
@@ -876,7 +876,7 @@ body.sidebar-collapsed .sidebar-scroll{
   touch-action: pan-x;
 }
 
-/* 外层负责靠右，内层负责滚动 */
+/* 外層負責靠右，內層負責滾動 */
 .attach-wrap{
   max-width: 100%;
   min-width: 0;
@@ -995,7 +995,7 @@ body.sidebar-collapsed .sidebar-scroll{
 
 
 /* =========================================================
-   4) 输入框（两层结构）
+   4) 輸入框（兩層結構）
    ========================================================= */
 .file-input{ display:none; }
 
@@ -1033,13 +1033,13 @@ body.sidebar-collapsed .sidebar-scroll{
   box-shadow: var(--shadow-soft), var(--ring);
 }
 
-/* 拖拽上传高亮态 */
+/* 拖拽上傳高亮態 */
 .composer.composer-dragover{
   border-color: var(--border);
   box-shadow: var(--shadow-soft), var(--ring);
 }
 
-/* 待发送素材：内嵌在输入框里 */
+/* 待發送素材：內嵌在輸入框裡 */
 .pending{
   display:flex;
   gap: 8px;
@@ -1051,7 +1051,7 @@ body.sidebar-collapsed .sidebar-scroll{
 .media-bar-title{ display:none; }
 .pending .media-row{ flex: 1 1 auto; }
 
-/* prompt 单行更紧凑 */
+/* prompt 單行更緊湊 */
 .composer-top{
   width: 100%;
   padding: 0 2px;
@@ -1068,7 +1068,7 @@ body.sidebar-collapsed .sidebar-scroll{
 
   resize: none;
 
-  overflow-y: hidden; /* 超过 max-height 时建议由 JS 切换为 auto */
+  overflow-y: hidden; /* 超過 max-height 時建議由 JS 切換為 auto */
   overflow-x: hidden;
 
   font-family: inherit;
@@ -1091,7 +1091,7 @@ body.sidebar-collapsed .sidebar-scroll{
   min-width: 0;
 }
 
-/* 左侧 + */
+/* 左側 + */
 .icon-btn{
   width: 44px;
   height: 44px;
@@ -1115,7 +1115,7 @@ body.sidebar-collapsed .sidebar-scroll{
   transform: none;
 }
 
-/* 发送 */
+/* 發送 */
 .send-btn{
   width: 44px;
   height: 44px;
@@ -1143,7 +1143,7 @@ body.sidebar-collapsed .sidebar-scroll{
   transform: none;
 }
 
-/* SVG 统一 */
+/* SVG 統一 */
 .sidebar-icon-btn svg,
 .devbar-icon-btn svg,
 .icon-btn svg,
@@ -1413,7 +1413,7 @@ details.tool-card[open] .tool-head{ border-bottom: 1px solid var(--border-weak);
 }
 .tool-audio-item audio{ width: 100%; }
 
-/* 进度条行 */
+/* 進度條行 */
 .tool-progress-row{
   display: flex;
   align-items: center;
@@ -1477,7 +1477,7 @@ details.tool-card[open] .tool-head{ border-bottom: 1px solid var(--border-weak);
   color: var(--text);
   cursor: pointer;
 
-  /* 居中 + 去掉默认按钮内边距 */
+  /* 居中 + 去掉默認按鈕內邊距 */
   display: grid;
   place-items: center;
   padding: 0;
@@ -1540,7 +1540,7 @@ details.tool-card[open] .tool-head{ border-bottom: 1px solid var(--border-weak);
 }
 
 /* =========================================================
-   6) 小屏适配
+   6) 小屏適配
    ========================================================= */
 @media (max-width: 640px){
   .chat{ width: calc(100% - 1.25rem); padding: 24px 0 240px; }
@@ -1651,7 +1651,7 @@ body.dev-mode.devbar-collapsed .devbar-inner{ padding: 12px 6px; }
 body.dev-mode.devbar-collapsed .devbar-title,
 body.dev-mode.devbar-collapsed .devbar-log{ display: none; }
 
-/* 右下角“到底部”按钮 */
+/* 右下角“到底部”按鈕 */
 .scroll-bottom{
   position: fixed;
   right: calc(48px + var(--right-offset) + env(safe-area-inset-right));
@@ -1677,7 +1677,7 @@ body.dev-mode.devbar-collapsed .devbar-log{ display: none; }
 }
 .scroll-bottom:active{ transform: translateY(1px); }
 
-/* 移动端适配 */
+/* 移動端適配 */
 
 /* 1) runtime vars + safe-area fallbacks */
 :root{
@@ -1917,11 +1917,11 @@ body.lang-en .lang-chip.lang-en{
 }
 
 /* =========================================================
-   Devbar collapsed: 只保留右侧中间一个小箭头（不显示一整列）
+   Devbar collapsed: 只保留右側中間一個小箭頭（不顯示一整列）
    ========================================================= */
 
 body.dev-mode.devbar-collapsed{
-  --devbar-current: 0px;   /* 覆盖原来的 56px */
+  --devbar-current: 0px;   /* 覆蓋原來的 56px */
   --right-offset: 0px;
 }
 
@@ -2079,7 +2079,7 @@ body.dev-mode:not(.devbar-collapsed) #devbarToggle svg{
   height: 26px;
 }
 
-/* 顶栏三按钮与语言切换的间距 */
+/* 頂欄三按鈕與語言切換的間距 */
 .topbar-links{
   margin-right: 30px;
 }

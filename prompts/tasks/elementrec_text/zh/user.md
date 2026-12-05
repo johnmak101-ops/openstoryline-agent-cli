@@ -1,8 +1,8 @@
 字幕：
 {{scripts}}
 
-候选字体条目：
+候選字體條目：
 {{candidates}}
 
-用户要求：
+用戶要求：
 {{user_request}}

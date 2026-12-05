@@ -39,7 +39,7 @@ from fastapi.staticfiles import StaticFiles
 
 from langchain_core.messages import SystemMessage, HumanMessage, BaseMessage, AIMessage, ToolMessage
 
-# ---- 确保 src 可导入（避免环境差异导致找不到模块）----
+# ---- 確保 src 可導入（避免環境差異導致找不到模塊）----
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = os.path.join(ROOT_DIR, "src")
 if SRC_DIR not in sys.path:
@@ -68,7 +68,7 @@ SERVER_CACHE_DIR = os.path.join(ROOT_DIR, '.storyline' , ".server_cache")
 
 CHUNK_SIZE = 1024 * 1024  # 1MB
 
-# 是否根据session_id隔离用户
+# 是否根據session_id隔離用戶
 USE_SESSION_SUBDIR = True
 
 CUSTOM_MODEL_KEY = "__custom__"
@@ -203,8 +203,8 @@ def _parse_service_config(service_cfg: Any) -> Tuple[
     Optional[str]]:
     """
     返回 (custom_llm, custom_vlm, tts_cfg, ai_transition_cfg, pexels, err)
-    - custom_llm/custom_vlm: {"model","base_url","api_key"} 或 None（允许只传 llm 或只传 vlm）
-    - tts_cfg: dict（可能为空）
+    - custom_llm/custom_vlm: {"model","base_url","api_key"} 或 None（允許只傳 llm 或只傳 vlm）
+    - tts_cfg: dict（可能為空）
     """
     if not isinstance(service_cfg, dict):
         return None, None, {}, {}, {}, None
@@ -216,22 +216,22 @@ def _parse_service_config(service_cfg: Any) -> Tuple[
 
     if custom_models is not None:
         if not isinstance(custom_models, dict):
-            return None, None, {}, {}, {}, "service_config.custom_models 必须是对象"
+            return None, None, {}, {}, {}, "service_config.custom_models 必須是對象"
 
         def _pick(m: Any, label: str) -> Tuple[Optional[Dict[str, str]], Optional[str]]:
             if m is None:
                 return None, None
             if not isinstance(m, dict):
-                return None, f"service_config.custom_models.{label} 必须是对象"
+                return None, f"service_config.custom_models.{label} 必須是對象"
 
             model = _s(m.get("model"))
             base_url = _norm_url(m.get("base_url"))
             api_key = _s(m.get("api_key"))
 
             if not (model and base_url and api_key):
-                return None, f"自定义 {label.upper()} 配置不完整：请填写 model/base_url/api_key"
+                return None, f"自定義 {label.upper()} 配置不完整：請填寫 model/base_url/api_key"
             if not (base_url.startswith("http://") or base_url.startswith("https://")):
-                return None, f"自定义 {label.upper()} 的 base_url 必须以 http(s) 开头"
+                return None, f"自定義 {label.upper()} 的 base_url 必須以 http(s) 開頭"
             return {"model": model, "base_url": base_url, "api_key": api_key}, None
 
         custom_llm, err1 = _pick(custom_models.get("llm"), "llm")
@@ -250,7 +250,7 @@ def _parse_service_config(service_cfg: Any) -> Tuple[
     pexels_cfg: Dict[str, Any] = {}
     search_media = service_cfg.get("search_media")
     if isinstance(search_media, dict):
-        # 支持两种格式：
+        # 支持兩種格式：
         # 1) {search_media:{pexels:{mode, api_key}}}
         # 2) {search_media:{mode, pexel_api_key}}
         p = search_media.get("pexels") or search_media.get("pexels")
@@ -632,8 +632,8 @@ async def make_video_thumbnail_async(
         err_text = (err or b"").decode("utf-8", "ignore").strip()
         return (proc.returncode == 0), err_text
 
-    # 两种策略：1) -ss 在 -i 前（快，但有些文件/关键帧会失败）
-    #          2) -ss 在 -i 后（慢，但更稳定）
+    # 兩種策略：1) -ss 在 -i 前（快，但有些文件/關鍵幀會失敗）
+    #          2) -ss 在 -i 後（慢，但更穩定）
     common_tail = [
         "-an",
         "-frames:v", "1",
@@ -649,7 +649,7 @@ async def make_video_thumbnail_async(
         [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{seek_sec}", "-i", src_video] + common_tail,
         # accurate seek
         [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", src_video, "-ss", f"{seek_sec}"] + common_tail,
-        # fallback：如果 seek 太靠前导致失败，再试试 1s
+        # fallback：如果 seek 太靠前導致失敗，再試試 1s
         [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-ss", "1.0", "-i", src_video] + common_tail,
     ]
 
@@ -661,7 +661,7 @@ async def make_video_thumbnail_async(
                 os.replace(tmp_path, dst_path)
                 return True
             last_err = err or last_err
-            # 清理无效临时文件，避免下次误判
+            # 清理無效臨時文件，避免下次誤判
             try:
                 if os.path.exists(tmp_path):
                     os.remove(tmp_path)
@@ -693,7 +693,7 @@ def _rpm_to_rps(rpm: float) -> float:
     return float(rpm) / 60.0
 
 
-# 是否信任反向代理头（X-Forwarded-For / X-Real-IP）
+# 是否信任反向代理頭（X-Forwarded-For / X-Real-IP）
 RATE_LIMIT_TRUST_PROXY_HEADERS = os.environ.get("RATE_LIMIT_TRUST_PROXY_HEADERS", "0") == "1"
 
 @dataclass
@@ -704,9 +704,9 @@ class _RateBucket:
 
 class TokenBucketRateLimiter:
     """
-    内存令牌桶 + 防爆内存：
-    - max_buckets: 限制内部桶表最大条目数（防止海量 IP 导致字典膨胀）
-    - evict_batch: 超过上限后每次驱逐多少条（按插入顺序驱逐最早创建的桶）
+    記憶體令牌桶 + 防爆記憶體：
+    - max_buckets: 限制內部桶表最大條目數（防止海量 IP 導致字典膨脹）
+    - evict_batch: 超過上限後每次驅逐多少條（按插入順序驅逐最早創建的桶）
     """
     def __init__(
         self,
@@ -745,12 +745,12 @@ class TokenBucketRateLimiter:
             b = self._buckets.get(key)
 
             if b is None:
-                # 先做一次周期清理
+                # 先做一次週期清理
                 if now - self._last_cleanup > self.cleanup_interval_sec:
                     self._cleanup_locked(now)
                     self._last_cleanup = now
 
-                # 桶表满了：先清 TTL，再做批量驱逐；仍然满 -> 不再创建新桶，直接拒绝
+                # 桶表滿了：先清 TTL，再做批量驅逐；仍然滿 -> 不再創建新桶，直接拒絕
                 if len(self._buckets) >= self.max_buckets:
                     self._cleanup_locked(now)
 
@@ -758,8 +758,8 @@ class TokenBucketRateLimiter:
                     self._evict_locked()
 
                 if len(self._buckets) >= self.max_buckets:
-                    # 不存任何新 key，避免内存继续涨
-                    # retry_after 给一个很短的值即可（客户端会重试）
+                    # 不存任何新 key，避免記憶體繼續漲
+                    # retry_after 給一個很短的值即可（客戶端會重試）
                     return False, 1.0, 0.0
 
                 b = _RateBucket(tokens=capacity, last_ts=now, last_seen=now)
@@ -794,7 +794,7 @@ class TokenBucketRateLimiter:
             self._buckets.pop(k, None)
 
     def _evict_locked(self) -> None:
-        # 按 dict 插入顺序驱逐最早的一批 bucket（不排序，避免在高压下额外 CPU 开销）
+        # 按 dict 插入順序驅逐最早的一批 bucket（不排序，避免在高壓下額外 CPU 開銷）
         n = min(self.evict_batch, len(self._buckets))
         for _ in range(n):
             try:
@@ -850,63 +850,63 @@ def _client_ip_from_ws(ws: WebSocket, trust_proxy_headers: bool) -> str:
 
     return "unknown"
 
-# 分片上传（绕开网关对单次请求体/单文件的限制）
+# 分片上傳（繞開網關對單次請求體/單文件的限制）
 UPLOAD_RESUMABLE_CHUNK_BYTES = _env_int("UPLOAD_RESUMABLE_CHUNK_BYTES", 8 * 1024 * 1024)
 
-# 未完成的分片上传状态保留多久（超时自动清理临时文件）
+# 未完成的分片上傳狀態保留多久（超時自動清理臨時文件）
 RESUMABLE_UPLOAD_TTL_SEC = _env_int("RESUMABLE_UPLOAD_TTL_SEC", 3600)  # 1 hour
 
 MEDIA_SEQ_WIDTH = 4  # media_0001
 MEDIA_PREFIX = "media_"
 
 
-# -------- 注意：在服务器上，所有用户的ip可能是相同的----
+# -------- 注意：在服務器上，所有用戶的ip可能是相同的----
 
-# 每个 IP 的总体请求速率（包括 /static、/api、/ 等）
+# 每個 IP 的總體請求速率（包括 /static、/api、/ 等）
 HTTP_GLOBAL_RPM   = _env_int("RATE_LIMIT_HTTP_GLOBAL_RPM", 3000)
 HTTP_GLOBAL_BURST = _env_int("RATE_LIMIT_HTTP_GLOBAL_BURST", 600)
 
-# 创建 session：防止刷 session 导致内存爆
+# 創建 session：防止刷 session 導致記憶體爆
 HTTP_CREATE_SESSION_RPM   = _env_int("RATE_LIMIT_CREATE_SESSION_RPM", 3000)
 HTTP_CREATE_SESSION_BURST = _env_int("RATE_LIMIT_CREATE_SESSION_BURST", 50)
 
-# 上传素材：最容易被滥用（大文件 + 频率）
+# 上傳素材：最容易被濫用（大文件 + 頻率）
 HTTP_UPLOAD_MEDIA_RPM   = _env_int("RATE_LIMIT_UPLOAD_MEDIA_RPM", 12000)
 HTTP_UPLOAD_MEDIA_BURST = _env_int("RATE_LIMIT_UPLOAD_MEDIA_BURST", 300)
 
-# 上传“成本”换算：content-length 每多少字节算 1 个 token（越大越费 token）
-UPLOAD_COST_BYTES = _env_int("RATE_LIMIT_UPLOAD_COST_BYTES", 10 * 1024 * 1024)  # 默认 10MB = 1 token
+# 上傳“成本”換算：content-length 每多少字節算 1 個 token（越大越費 token）
+UPLOAD_COST_BYTES = _env_int("RATE_LIMIT_UPLOAD_COST_BYTES", 10 * 1024 * 1024)  # 默認 10MB = 1 token
 
-# 素材个数控制：会话内上线+上传上限
-MAX_UPLOAD_FILES_PER_REQUEST = _env_int("MAX_UPLOAD_FILES_PER_REQUEST", 30)          # 单次请求最多文件数
-MAX_MEDIA_PER_SESSION = _env_int("MAX_MEDIA_PER_SESSION", 30)                    # 每个 session 总素材上限（pending + 已用）
-MAX_PENDING_MEDIA_PER_SESSION = _env_int("MAX_PENDING_MEDIA_PER_SESSION", 30)     # 每个 session pending 素材上限（UI 友好）
+# 素材個數控制：會話內上線+上傳上限
+MAX_UPLOAD_FILES_PER_REQUEST = _env_int("MAX_UPLOAD_FILES_PER_REQUEST", 30)          # 單次請求最多文件數
+MAX_MEDIA_PER_SESSION = _env_int("MAX_MEDIA_PER_SESSION", 30)                    # 每個 session 總素材上限（pending + 已用）
+MAX_PENDING_MEDIA_PER_SESSION = _env_int("MAX_PENDING_MEDIA_PER_SESSION", 30)     # 每個 session pending 素材上限（UI 友好）
 
 HTTP_UPLOAD_MEDIA_COUNT_RPM   = _env_int("RATE_LIMIT_UPLOAD_MEDIA_COUNT_RPM", 50000)
 HTTP_UPLOAD_MEDIA_COUNT_BURST = _env_int("RATE_LIMIT_UPLOAD_MEDIA_COUNT_BURST", 1000)
 
-# 下载/缩略图：适中限制（防刷资源）
+# 下載/縮略圖：適中限制（防刷資源）
 HTTP_MEDIA_GET_RPM   = _env_int("RATE_LIMIT_MEDIA_GET_RPM", 2400)
 HTTP_MEDIA_GET_BURST = _env_int("RATE_LIMIT_MEDIA_GET_BURST", 60)
 
-# 清空会话：避免频繁清空扰动
+# 清空會話：避免頻繁清空擾動
 HTTP_CLEAR_RPM   = _env_int("RATE_LIMIT_CLEAR_SESSION_RPM", 3000)
 HTTP_CLEAR_BURST = _env_int("RATE_LIMIT_CLEAR_SESSION_BURST", 50)
 
-# 其它 API 默认：比 global 更细一点（可选）
+# 其它 API 默認：比 global 更細一點（可選）
 HTTP_API_RPM   = _env_int("RATE_LIMIT_API_RPM", 2400)
 HTTP_API_BURST = _env_int("RATE_LIMIT_API_BURST", 120)
 
-# WebSocket：连接创建频率
+# WebSocket：連接創建頻率
 WS_CONNECT_RPM   = _env_int("RATE_LIMIT_WS_CONNECT_RPM", 600)
 WS_CONNECT_BURST = _env_int("RATE_LIMIT_WS_CONNECT_BURST", 50)
 
-# WebSocket：chat.send（真正触发 LLM 成本）
+# WebSocket：chat.send（真正觸發 LLM 成本）
 WS_CHAT_SEND_RPM   = _env_int("RATE_LIMIT_WS_CHAT_SEND_RPM", 300)
 WS_CHAT_SEND_BURST = _env_int("RATE_LIMIT_WS_CHAT_SEND_BURST", 20)
 
-# ---- 全局（所有 IP 合并）限流：抵御多 IP 同时访问 ----
-HTTP_ALL_RPM   = _env_int("RATE_LIMIT_HTTP_ALL_RPM", 1200)   # 全站 HTTP 总量：1200/min ~= 20 rps
+# ---- 全局（所有 IP 合併）限流：抵禦多 IP 同時訪問 ----
+HTTP_ALL_RPM   = _env_int("RATE_LIMIT_HTTP_ALL_RPM", 1200)   # 全站 HTTP 總量：1200/min ~= 20 rps
 HTTP_ALL_BURST = _env_int("RATE_LIMIT_HTTP_ALL_BURST", 200)
 
 CREATE_SESSION_ALL_RPM   = _env_int("RATE_LIMIT_CREATE_SESSION_ALL_RPM", 120)
@@ -915,7 +915,7 @@ CREATE_SESSION_ALL_BURST = _env_int("RATE_LIMIT_CREATE_SESSION_ALL_BURST", 20)
 UPLOAD_MEDIA_ALL_RPM   = _env_int("RATE_LIMIT_UPLOAD_MEDIA_ALL_RPM", 6000)
 UPLOAD_MEDIA_ALL_BURST = _env_int("RATE_LIMIT_UPLOAD_MEDIA_ALL_BURST", 2000)
 
-# “素材个数”限流：默认复用 upload_media 的 rpm/burst
+# “素材個數”限流：默認複用 upload_media 的 rpm/burst
 UPLOAD_MEDIA_COUNT_ALL_RPM    = _env_int("RATE_LIMIT_UPLOAD_MEDIA_COUNT_ALL_RPM", UPLOAD_MEDIA_ALL_RPM)
 UPLOAD_MEDIA_COUNT_ALL_BURST  = _env_int("RATE_LIMIT_UPLOAD_MEDIA_COUNT_ALL_BURST", UPLOAD_MEDIA_ALL_BURST)
 
@@ -928,10 +928,10 @@ WS_CONNECT_ALL_BURST = _env_int("RATE_LIMIT_WS_CONNECT_ALL_BURST", 2000)
 WS_CHAT_SEND_ALL_RPM   = _env_int("RATE_LIMIT_WS_CHAT_SEND_ALL_RPM", 500)
 WS_CHAT_SEND_ALL_BURST = _env_int("RATE_LIMIT_WS_CHAT_SEND_ALL_BURST", 30)
 
-# ---- 全局并发上限：抵御“很多 IP 同时连/同时触发 LLM/同时上传” ----
-WS_MAX_CONNECTIONS     = _env_int("RATE_LIMIT_WS_MAX_CONNECTIONS", 500)  # 同时在线 WS 连接数上限
-CHAT_MAX_CONCURRENCY   = _env_int("RATE_LIMIT_CHAT_MAX_CONCURRENCY", 80)  # 同时跑的 LLM turn 上限
-UPLOAD_MAX_CONCURRENCY = _env_int("RATE_LIMIT_UPLOAD_MAX_CONCURRENCY", 100) # 同时处理上传（含缩略图）上限
+# ---- 全局併發上限：抵禦“很多 IP 同時連/同時觸發 LLM/同時上傳” ----
+WS_MAX_CONNECTIONS     = _env_int("RATE_LIMIT_WS_MAX_CONNECTIONS", 500)  # 同時在線 WS 連接數上限
+CHAT_MAX_CONCURRENCY   = _env_int("RATE_LIMIT_CHAT_MAX_CONCURRENCY", 80)  # 同時跑的 LLM turn 上限
+UPLOAD_MAX_CONCURRENCY = _env_int("RATE_LIMIT_UPLOAD_MAX_CONCURRENCY", 100) # 同時處理上傳（含縮略圖）上限
 
 WS_CONN_SEM   = asyncio.Semaphore(WS_MAX_CONNECTIONS)
 CHAT_TURN_SEM = asyncio.Semaphore(CHAT_MAX_CONCURRENCY)
@@ -963,16 +963,16 @@ def _get_content_length(scope: dict) -> Optional[int]:
 def _match_http_rule(method: str, path: str) -> Tuple[str, int, int, float]:
     """
     返回 (rule_name, burst, rpm, cost)
-    cost 默认为 1；上传接口会按 content-length 动态计算 cost（在 middleware 内处理）。
+    cost 默認為 1；上傳接口會按 content-length 動態計算 cost（在 middleware 內處理）。
     """
     method = (method or "").upper()
     path = path or ""
 
-    # 精确接口优先
+    # 精確接口優先
     if method == "POST" and path == "/api/sessions":
         return ("create_session", HTTP_CREATE_SESSION_BURST, HTTP_CREATE_SESSION_RPM, 1.0)
 
-    # 上传素材（含分片接口）
+    # 上傳素材（含分片接口）
     if method == "POST" and path.startswith("/api/sessions/"):
         if path.endswith("/media") or path.endswith("/media/init"):
             return ("upload_media", HTTP_UPLOAD_MEDIA_BURST, HTTP_UPLOAD_MEDIA_RPM, 1.0)
@@ -989,12 +989,12 @@ def _match_http_rule(method: str, path: str) -> Tuple[str, int, int, float]:
     if path.startswith("/api/"):
         return ("api_general", HTTP_API_BURST, HTTP_API_RPM, 1.0)
 
-    # 非 /api 的其他请求：只走 global
+    # 非 /api 的其他請求：只走 global
     return ("", 0, 0, 1.0)
 
 class HttpRateLimitMiddleware:
     """
-    ASGI middleware：对 HTTP 请求做限流（WebSocket 不在这里处理）。
+    ASGI middleware：對 HTTP 請求做限流（WebSocket 不在這裡處理）。
     """
     def __init__(self, app: Any, limiter: TokenBucketRateLimiter, trust_proxy_headers: bool = False):
         self.app = app
@@ -1009,7 +1009,7 @@ class HttpRateLimitMiddleware:
         path = scope.get("path", "/")
         ip = _client_ip_from_http_scope(scope, self.trust_proxy_headers)
 
-        # 0) 全局总量桶（所有 IP 合并）
+        # 0) 全局總量桶（所有 IP 合併）
         ok, retry_after, _ = await self.limiter.allow(
             key="http:all",
             capacity=float(HTTP_ALL_BURST),
@@ -1019,7 +1019,7 @@ class HttpRateLimitMiddleware:
         if not ok:
             return await self._reject(send, retry_after)
 
-        # 1) 单 IP 全局桶（防单点）
+        # 1) 單 IP 全局桶（防單點）
         ok, retry_after, _ = await self.limiter.allow(
             key=f"http:global:{ip}",
             capacity=float(HTTP_GLOBAL_BURST),
@@ -1029,17 +1029,17 @@ class HttpRateLimitMiddleware:
         if not ok:
             return await self._reject(send, retry_after)
 
-        # 2) 规则桶
+        # 2) 規則桶
         rule_name, burst, rpm, cost = _match_http_rule(method, path)
 
-        # 上传接口：按 content-length 动态增加 cost（越大越费 token）
+        # 上傳接口：按 content-length 動態增加 cost（越大越費 token）
         if rule_name == "upload_media":
             cl = _get_content_length(scope)
             if cl and cl > 0 and UPLOAD_COST_BYTES > 0:
                 cost = max(1.0, float(math.ceil(cl / float(UPLOAD_COST_BYTES))))
 
         if rule_name:
-            # 2.1 规则的“全局桶”（跨 IP）
+            # 2.1 規則的“全局桶”（跨 IP）
             g = _global_http_rule_limit(rule_name)
             if g:
                 g_burst, g_rpm = g
@@ -1052,7 +1052,7 @@ class HttpRateLimitMiddleware:
                 if not okg:
                     return await self._reject(send, rag)
 
-            # 2.2 规则的“单 IP 桶”
+            # 2.2 規則的“單 IP 桶”
             ok2, retry_after2, _ = await self.limiter.allow(
                 key=f"http:{rule_name}:{ip}",
                 capacity=float(burst),
@@ -1081,7 +1081,7 @@ class HttpRateLimitMiddleware:
         await send({"type": "http.response.body", "body": body, "more_body": False})
 
 RATE_LIMITER = TokenBucketRateLimiter(
-    ttl_sec=_env_int("RATE_LIMIT_TTL_SEC", 900),  # 默认 15 分钟：多 IP 攻击时更快释放桶表
+    ttl_sec=_env_int("RATE_LIMIT_TTL_SEC", 900),  # 默認 15 分鐘：多 IP 攻擊時更快釋放桶表
     cleanup_interval_sec=_env_int("RATE_LIMIT_CLEANUP_INTERVAL_SEC", 60),
     max_buckets=_env_int("RATE_LIMIT_MAX_BUCKETS", 100000),
     evict_batch=_env_int("RATE_LIMIT_EVICT_BATCH", 2000),
@@ -1100,8 +1100,8 @@ class MediaMeta:
 @dataclass
 class ResumableUpload:
     upload_id: str
-    filename: str              # 素材原名（用于UI展示）
-    store_filename: str        # 落盘名 media_0001.mp4
+    filename: str              # 素材原名（用於UI展示）
+    store_filename: str        # 落盤名 media_0001.mp4
     size: int
     chunk_size: int
     total_chunks: int
@@ -1115,10 +1115,10 @@ class ResumableUpload:
 
 class MediaStore:
     """
-    专注文件系统层：
-    - 保存上传文件（async chunk）
-    - 生成缩略图（图片：线程；视频：异步子进程）
-    - 删除文件（只删 media_dir 下的文件）
+    專注文件系統層：
+    - 保存上傳文件（async chunk）
+    - 生成縮略圖（圖片：線程；影片：異步子進程）
+    - 刪除文件（只刪 media_dir 下的文件）
     """
     def __init__(self, media_dir: str):
         self.media_dir = os.path.abspath(media_dir)
@@ -1139,7 +1139,7 @@ class MediaStore:
         if os.path.exists(save_path):
             raise HTTPException(status_code=409, detail=f"media filename exists: {store_filename}")
 
-        # async chunk 写盘（不一次性读入内存）
+        # async chunk 寫盤（不一次性讀入記憶體）
         async with await anyio.open_file(save_path, "wb") as out:
             while True:
                 chunk = await uf.read(CHUNK_SIZE)
@@ -1162,7 +1162,7 @@ class MediaStore:
                 ok = await make_video_thumbnail_async(save_path, thumb_path)
 
             if not ok:
-                # 图片缩略图失败 -> 用原图；视频失败 -> 置空（thumb endpoint 返回占位 SVG）
+                # 圖片縮略圖失敗 -> 用原圖；影片失敗 -> 置空（thumb endpoint 返回佔位 SVG）
                 thumb_path = save_path if kind == "image" else None
 
         return MediaMeta(
@@ -1182,9 +1182,9 @@ class MediaStore:
         display_name: str,
     ) -> MediaMeta:
         """
-        将分片上传产生的临时文件移动到 media_dir 下的最终文件。
+        將分片上傳產生的臨時文件移動到 media_dir 下的最終文件。
         - display_name: UI 展示名（原始文件名）
-        - store_filename: 落盘名（media_0001.mp4），用于记录顺序
+        - store_filename: 落盤名（media_0001.mp4），用於記錄順序
         """
         media_id = uuid.uuid4().hex[:10]
 
@@ -1230,9 +1230,9 @@ class MediaStore:
 
         return MediaMeta(
             id=media_id,
-            name=os.path.basename(display_name),  # ★ UI 显示原文件名
+            name=os.path.basename(display_name),  # ★ UI 顯示原文件名
             kind=kind,
-            path=os.path.abspath(save_path),      # ★ 磁盘文件名 media_0001.ext
+            path=os.path.abspath(save_path),      # ★ 磁盤文件名 media_0001.ext
             thumb_path=os.path.abspath(thumb_path) if thumb_path else None,
             ts=time.time(),
         )
@@ -1260,9 +1260,9 @@ class SessionStateUnavailableError(Exception):
 
 class ChatSession:
     """
-    一个 session 的全部状态：
+    一個 session 的全部狀態：
     - agent / lc_messages（LangChain上下文）
-    - history（给前端回放）
+    - history（給前端回放）
     - load_media / pending_media（staging）
     - tool trace 索引（支持 tool 事件“就地更新”）
     """
@@ -1284,18 +1284,18 @@ class ChatSession:
 
         self.media_dir = resolve_media_dir(cfg.project.media_dir, session_id)
         self.media_store = MediaStore(self.media_dir)
-        # 分片上传临时目录 + in-flight 状态
+        # 分片上傳臨時目錄 + in-flight 狀態
         self.uploads_dir = ensure_uploads_dir(self.media_dir)
         self.resumable_uploads: Dict[str, ResumableUpload] = {}
 
-        # 直传（multipart 多文件）时的“预占位”，避免并发竞争导致超过上限
+        # 直傳（multipart 多文件）時的“預佔位”，避免併發競爭導致超過上限
         self._direct_upload_reservations = 0
 
         self.agent: Any = None
         self.node_manager = None
         self.client_context = None
         
-        # 锁分离：避免“流式输出”阻塞上传/删除 pending
+        # 鎖分離：避免“流式輸出”阻塞上傳/刪除 pending
         self.chat_lock = asyncio.Lock()
         self.media_lock = asyncio.Lock()
 
@@ -1313,9 +1313,9 @@ class ChatSession:
 
         self._tool_history_index: Dict[str, int] = {}  # tool_call_id -> history index
 
-        self.cancel_event = asyncio.Event() # 打断信号
+        self.cancel_event = asyncio.Event() # 打斷信號
 
-        # 服务相关配置
+        # 服務相關配置
         self.custom_llm_config: Optional[Dict[str, Any]] = None
         self.custom_vlm_config: Optional[Dict[str, Any]] = None
         self.tts_config: Dict[str, Any] = {}
@@ -1832,14 +1832,14 @@ class ChatSession:
     def _init_media_seq_locked(self) -> None:
         """
         初始化 self._media_seq_next：
-        - 允许 clear chat 后继续编号，不覆盖旧文件
+        - 允許 clear chat 後繼續編號，不覆蓋舊文件
         """
         if self._media_seq_inited:
             return
 
         max_seq = 0
 
-        # 1) 已落盘文件
+        # 1) 已落盤文件
         try:
             for fn in os.listdir(self.media_dir):
                 s = parse_media_seq(fn)
@@ -1848,13 +1848,13 @@ class ChatSession:
         except Exception:
             pass
 
-        # 2) 内存里已有 load_media（保险）
+        # 2) 記憶體裡已有 load_media（保險）
         for meta in (self.load_media or {}).values():
             s = parse_media_seq(os.path.basename(meta.path or ""))
             if s is not None:
                 max_seq = max(max_seq, s)
 
-        # 3) in-flight resumable（保险）
+        # 3) in-flight resumable（保險）
         for u in (self.resumable_uploads or {}).values():
             s = parse_media_seq(getattr(u, "store_filename", "") or "")
             if s is not None:
@@ -1866,8 +1866,8 @@ class ChatSession:
 
     def _reserve_store_filenames_locked(self, display_filenames: List[str]) -> List[str]:
         """
-        按传入顺序生成一组 store 文件名（media_0001.ext ...）
-        注意：这里的“顺序”就是你要固化的上传顺序。
+        按傳入順序生成一組 store 文件名（media_0001.ext ...）
+        注意：這裡的“順序”就是你要固化的上傳順序。
         """
         self._init_media_seq_locked()
 
@@ -1878,7 +1878,7 @@ class ChatSession:
             disp = sanitize_filename(disp or "unnamed")
             ext = os.path.splitext(disp)[1].lower()
 
-            # 不复用旧号；仅在极端情况下跳过已存在文件（防撞）
+            # 不重用舊號；僅在極端情況下跳過已存在文件（防撞）
             while True:
                 store = make_media_store_filename(seq, ext)
                 if not os.path.exists(os.path.join(self.media_dir, store)):
@@ -1902,7 +1902,7 @@ class ChatSession:
         if vlm is not None:
             self.custom_vlm_config = vlm
 
-        # tts 允许为空；非空才覆盖
+        # tts 允許為空；非空才覆蓋
         if isinstance(tts, dict) and tts:
             self.tts_config = tts
 
@@ -2075,13 +2075,13 @@ class ChatSession:
         if MAX_MEDIA_PER_SESSION > 0 and (total + add) > MAX_MEDIA_PER_SESSION:
             raise HTTPException(
                 status_code=400,
-                detail=f"会话素材总数已达上限：{total}/{MAX_MEDIA_PER_SESSION}",
+                detail=f"會話素材總數已達上限：{total}/{MAX_MEDIA_PER_SESSION}",
             )
 
         if MAX_PENDING_MEDIA_PER_SESSION > 0 and (pending + add) > MAX_PENDING_MEDIA_PER_SESSION:
             raise HTTPException(
                 status_code=400,
-                detail=f"待发送素材数量已达上限：{pending}/{MAX_PENDING_MEDIA_PER_SESSION}",
+                detail=f"待發送素材數量已達上限：{pending}/{MAX_PENDING_MEDIA_PER_SESSION}",
             )
 
     async def add_uploads(self, files: List[UploadFile], store_filenames: List[str]) -> List[MediaMeta]:
@@ -2359,8 +2359,8 @@ _PROVIDER_UI_META_KEYS = {
 
 _PROVIDER_UI_LABEL_OVERRIDES = {
     "302": "302.AI",
-    "bytedance": "字节跳动 ByteDance",
-    "dashscope": "阿里万相 Wan",
+    "bytedance": "字節跳動 ByteDance",
+    "dashscope": "阿里萬相 Wan",
 }
 
 _PROVIDER_UI_LABEL_OVERRIDES_BY_SECTION = {
@@ -2438,7 +2438,7 @@ def _build_provider_ui_schema_from_config(config_path: str, section_name: str) -
     返回：
     {
       "providers": [
-        {"provider":"bytedance","label":"字节跳动","fields":[{"key":"uid",...}, ...]},
+        {"provider":"bytedance","label":"字節跳動","fields":[{"key":"uid",...}, ...]},
         ...
       ]
     }
@@ -2549,9 +2549,9 @@ async def clear_session_chat(session_id: str):
 @api.post("/sessions/{session_id}/cancel")
 async def cancel_session_turn(session_id: str):
     """
-    打断当前正在进行的 LLM turn（流式回复/工具调用）。
+    打斷當前正在進行的 LLM turn（流式回覆/工具調用）。
     - 不清空 history / lc_messages
-    - 仅设置 cancel_event，由 WS 侧在流式循环中感知并安全收尾
+    - 僅設置 cancel_event，由 WS 側在流式循環中感知並安全收尾
     """
     store: SessionStore = app.state.sessions
     sess = await store.get_or_404(session_id)
@@ -2568,15 +2568,15 @@ async def upload_media(session_id: str, request: Request, files: List[UploadFile
         raise HTTPException(status_code=400, detail="no files")
 
     if MAX_UPLOAD_FILES_PER_REQUEST > 0 and len(files) > MAX_UPLOAD_FILES_PER_REQUEST:
-        raise HTTPException(status_code=400, detail=f"单次上传最多 {MAX_UPLOAD_FILES_PER_REQUEST} 个文件")
+        raise HTTPException(status_code=400, detail=f"單次上傳最多 {MAX_UPLOAD_FILES_PER_REQUEST} 個文件")
 
-    # 按素材个数限流（cost = 文件数）
+    # 按素材個數限流（cost = 文件數）
     rej = await _enforce_upload_media_count_limit(request, cost=float(len(files)))
     if rej:
         return rej
 
     if UPLOAD_SEM.locked():
-        raise HTTPException(status_code=429, detail="上传并发过高，请稍后重试")
+        raise HTTPException(status_code=429, detail="上傳併發過高，請稍後重試")
     await UPLOAD_SEM.acquire()
 
     n = len(files)
@@ -2584,7 +2584,7 @@ async def upload_media(session_id: str, request: Request, files: List[UploadFile
         store: SessionStore = app.state.sessions
         sess = await store.get_or_404(session_id)
 
-        # session cap 检查 + 预占位（避免并发竞争）
+        # session cap 檢查 + 預佔位（避免併發競爭）
         async with sess.media_lock:
             sess._cleanup_stale_uploads_locked()
             sess._check_media_caps_locked(add=n)
@@ -2626,7 +2626,7 @@ async def init_resumable_media_upload(session_id: str, request: Request):
     if size <= 0:
         raise HTTPException(status_code=400, detail="invalid size")
 
-    # 按素材个数限流：init 视为“新增 1 个素材”
+    # 按素材個數限流：init 視為“新增 1 個素材”
     rej = await _enforce_upload_media_count_limit(request, cost=1.0)
     if rej:
         return rej
@@ -2682,7 +2682,7 @@ async def upload_resumable_media_chunk(
     chunk: UploadFile = File(...),
 ):
     if UPLOAD_SEM.locked():
-        raise HTTPException(status_code=429, detail="上传并发过高，请稍后重试")
+        raise HTTPException(status_code=429, detail="上傳併發過高，請稍後重試")
     await UPLOAD_SEM.acquire()
     try:
         store: SessionStore = app.state.sessions
@@ -2699,7 +2699,7 @@ async def upload_resumable_media_chunk(
         if idx < 0 or idx >= u.total_chunks:
             raise HTTPException(status_code=400, detail="invalid chunk index")
 
-        # 期望长度（最后一片可能小于 chunk_size）
+        # 期望長度（最後一片可能小於 chunk_size）
         expected_len = u.size - idx * u.chunk_size
         if expected_len <= 0:
             raise HTTPException(status_code=400, detail="invalid chunk index")
@@ -2747,7 +2747,7 @@ async def upload_resumable_media_chunk(
 @api.post("/sessions/{session_id}/media/{upload_id}/complete")
 async def complete_resumable_media_upload(session_id: str, upload_id: str):
     if UPLOAD_SEM.locked():
-        raise HTTPException(status_code=429, detail="上传并发过高，请稍后重试")
+        raise HTTPException(status_code=429, detail="上傳併發過高，請稍後重試")
     await UPLOAD_SEM.acquire()
     try:
         store: SessionStore = app.state.sessions
@@ -2760,14 +2760,14 @@ async def complete_resumable_media_upload(session_id: str, upload_id: str):
         if not u:
             raise HTTPException(status_code=404, detail="upload_id not found or expired")
 
-        # 锁住此 upload，防止 chunk 并发写
+        # 鎖住此 upload，防止 chunk 併發寫
         async with u.lock:
             u.closed = True
             if len(u.received) != u.total_chunks:
                 missing = u.total_chunks - len(u.received)
                 raise HTTPException(status_code=400, detail=f"chunks missing: {missing}")
 
-        # 从索引移除（释放会话额度）
+        # 從索引移除（釋放會話額度）
         async with sess.media_lock:
             u2 = sess.resumable_uploads.pop(upload_id, None)
 
@@ -2843,15 +2843,15 @@ async def get_media_thumb(session_id: str, media_id: str):
     if not meta:
         raise HTTPException(status_code=404, detail="media not found")
 
-    # thumb 存在优先
+    # thumb 存在優先
     if meta.thumb_path and os.path.exists(meta.thumb_path):
         return FileResponse(meta.thumb_path, media_type="image/jpeg")
 
-    # video 无 thumb => placeholder
+    # video 無 thumb => placeholder
     if meta.kind == "video":
         return Response(content=video_placeholder_svg_bytes(), media_type="image/svg+xml")
 
-    # image thumb 失败 => 用原图
+    # image thumb 失敗 => 用原圖
     if meta.path and os.path.exists(meta.path):
         return FileResponse(meta.path, media_type=guess_media_type(meta.path))
 
@@ -2869,7 +2869,7 @@ async def get_media_file(session_id: str, media_id: str):
     if not meta.path or (not os.path.exists(meta.path)):
         raise HTTPException(status_code=404, detail="file not found")
 
-    # 安全：只允许 media_dir 下
+    # 安全：只允許 media_dir 下
     if not _is_under_dir(meta.path, sess.media_store.media_dir):
         raise HTTPException(status_code=403, detail="forbidden")
 
@@ -2882,8 +2882,8 @@ async def get_media_file(session_id: str, media_id: str):
 @api.get("/sessions/{session_id}/preview")
 async def preview_local_file(session_id: str, path: str):
     """
-    把 summary.preview_urls 里的“服务器本地路径”安全地转成可访问 URL。
-    只允许访问：media_dir / outputs_dir / outputs_dir / bgm_dir / .server_cache 这些根目录下的文件。
+    把 summary.preview_urls 裡的“服務器本地路徑”安全地轉成可訪問 URL。
+    只允許訪問：media_dir / outputs_dir / outputs_dir / bgm_dir / .server_cache 這些根目錄下的文件。
     """
     store: SessionStore = app.state.sessions
     sess = await store.get_or_404(session_id)
@@ -2894,11 +2894,11 @@ async def preview_local_file(session_id: str, path: str):
     if "\x00" in p:
         raise HTTPException(status_code=400, detail="bad path")
 
-    # 兼容 file:// 前缀（如果未来有）
+    # 兼容 file:// 前綴（如果未來有）
     if p.startswith("file://"):
         p = p[len("file://"):]
 
-    # 相对路径：默认相对 ROOT_DIR
+    # 相對路徑：默認相對 ROOT_DIR
     if os.path.isabs(p):
         ap = os.path.abspath(p)
     else:
@@ -2918,7 +2918,7 @@ async def preview_local_file(session_id: str, path: str):
     if (not os.path.exists(ap)) or os.path.isdir(ap):
         raise HTTPException(status_code=404, detail="file not found")
 
-    # 对 cache 文件强缓存
+    # 對 cache 文件強緩存
     headers = {"Cache-Control": "public, max-age=31536000, immutable"} if _is_under_dir(ap, SERVER_CACHE_DIR) else None
 
     return FileResponse(
@@ -2935,7 +2935,7 @@ app.include_router(api)
 # WebSocket: session-scoped chat stream
 # -------------------------
 def extract_text_delta(msg_chunk: Any) -> str:
-    # 兼容 content_blocks (qwen3 常见)
+    # 兼容 content_blocks (qwen3 常見)
     blocks = getattr(msg_chunk, "content_blocks", None) or []
     if blocks:
         out = ""
@@ -3064,7 +3064,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
 
                 # ---- WebSocket message rate limit: only limit expensive "chat.send" ----
                 if sess.chat_lock.locked():
-                    await ws_send(ws, "error", {"message": "上一条消息尚未完成，请稍后再发送"})
+                    await ws_send(ws, "error", {"message": "上一條消息尚未完成，請稍後再發送"})
                     continue
                 
                 ok, retry_after, _ = await RATE_LIMITER.allow(
@@ -3075,7 +3075,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                 )
                 if not ok:
                     await ws_send(ws, "error", {
-                        "message": f"触发全局限流：请 {int(math.ceil(retry_after))} 秒后再试",
+                        "message": f"觸發全侷限流：請 {int(math.ceil(retry_after))} 秒後再試",
                         "retry_after": int(math.ceil(retry_after)),
                     })
                     continue
@@ -3088,20 +3088,20 @@ async def ws_chat(ws: WebSocket, session_id: str):
                 )
                 if not ok:
                     await ws_send(ws, "error", {
-                        "message": f"触发限流：请 {int(math.ceil(retry_after))} 秒后再试",
+                        "message": f"觸發限流：請 {int(math.ceil(retry_after))} 秒後再試",
                         "retry_after": int(math.ceil(retry_after)),
                     })
                     continue
 
                 if CHAT_TURN_SEM.locked():
-                    await ws_send(ws, "error", {"message": "服务器繁忙（模型并发已满），请稍后再试"})
+                    await ws_send(ws, "error", {"message": "服務器繁忙（模型併發已滿），請稍後再試"})
                     continue
 
                 await CHAT_TURN_SEM.acquire()
                 try:
-                    # 再次确认（期间有 await，锁状态可能变化）
+                    # 再次確認（期間有 await，鎖狀態可能變化）
                     if sess.chat_lock.locked():
-                        await ws_send(ws, "error", {"message": "上一条消息尚未完成，请稍后再发送"})
+                        await ws_send(ws, "error", {"message": "上一條消息尚未完成，請稍後再發送"})
                         continue
 
                     data = (req.get("data", {}) or {})
@@ -3119,16 +3119,16 @@ async def ws_chat(ws: WebSocket, session_id: str):
                         attachment_ids = None
 
                     async with sess.chat_lock:
-                        # 新 turn 开始：清掉上一次残留的 cancel 信号
+                        # 新 turn 開始：清掉上一次殘留的 cancel 信號
                         sess.cancel_event.clear()
                         clear_ai_transition_cancelled(_ai_transition_cancel_cache_root(app.state.cfg), session_id)
-                        # 0.0) 应用 service_config（自定义模型 / TTS / ai_transition）
+                        # 0.0) 應用 service_config（自定義模型 / TTS / ai_transition）
                         ok_cfg, err_cfg = sess.apply_service_config(data.get("service_config"))
                         if not ok_cfg:
                             await ws_send(ws, "error", {"message": err_cfg or "service_config invalid"})
                             continue
 
-                        # 0) 如果前端传了 model，则更新会话当前对话模型
+                        # 0) 如果前端傳了 model，則更新會話當前對話模型
                         if isinstance(requested_llm, str):
                             m = requested_llm.strip()
                             if m:
@@ -3148,7 +3148,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                             lang = requested_lang.strip().lower()
                             if lang in ("zh", "en"):
                                 sess.lang = lang
-                        # 0.1) 可能需要重建 agent（比如切换到 __custom__ 或者自定义配置变化）
+                        # 0.1) 可能需要重建 agent（比如切換到 __custom__ 或者自定義配置變化）
                         try:
                             await sess.ensure_agent()
                         except Exception as e:
@@ -3161,11 +3161,11 @@ async def ws_chat(ws: WebSocket, session_id: str):
                         if sess.client_context:
                             sess.client_context.lang = sess.lang
 
-                        # 1) 从 pending 里拿本次要发送的附件
+                        # 1) 從 pending 裡拿本次要發送的附件
                         attachments = await sess.take_pending_media_for_message(attachment_ids)
                         attachments_public = [sess.public_media(m) for m in attachments]
 
-                        # 统计本轮和累计发送了几个素材
+                        # 統計本輪和累計發送了幾個素材
                         turn_attached_count = len(attachments)
                         sess.sent_media_total = int(getattr(sess, "sent_media_total", 0)) + turn_attached_count
 
@@ -3186,7 +3186,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                         )
 
 
-                        # 2.1 写入 history + lc context
+                        # 2.1 寫入 history + lc context
                         user_msg = {
                             "id": uuid.uuid4().hex[:12],
                             "role": "user",
@@ -3203,7 +3203,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
 
                         client_attached = True
 
-                        # 2.2 ack：让前端更新 pending + 插入 user 消息（前端也可本地先插入）
+                        # 2.2 ack：讓前端更新 pending + 插入 user 消息（前端也可本地先插入）
                         if not await ws_send(ws, "chat.user", {
                             "text": prompt,
                             "attachments": attachments_public,
@@ -3213,12 +3213,12 @@ async def ws_chat(ws: WebSocket, session_id: str):
                         }):
                             client_attached = False
 
-                        # 2.3 建立“单通道事件队列”，确保 ws.send_json 不会并发冲突
+                        # 2.3 建立“單通道事件隊列”，確保 ws.send_json 不會併發衝突
                         loop = asyncio.get_running_loop()
                         out_q: asyncio.Queue[Tuple[str, Any]] = asyncio.Queue()
 
                         def sink(ev: Any):
-                            # MCP interceptor 可能 emit 非 dict；这里只收 dict
+                            # MCP interceptor 可能 emit 非 dict；這裡只收 dict
                             if isinstance(ev, dict):
                                 loop.call_soon_threadsafe(out_q.put_nowait, ("mcp", ev))
 
@@ -3268,17 +3268,17 @@ async def ws_chat(ws: WebSocket, session_id: str):
 
                                 await out_q.put(("agent.done", None))
                             except asyncio.CancelledError:
-                                # 被用户打断 / 连接关闭导致的取消，不属于“真正异常”
-                                # 不要发 agent.error；给主循环一个 cancelled 信号即可
+                                # 被用戶打斷 / 連接關閉導致的取消，不屬於“真正異常”
+                                # 不要發 agent.error；給主循環一個 cancelled 信號即可
                                 try:
                                     out_q.put_nowait(("agent.cancelled", None))
                                 except Exception:
                                     debug_traceback_print(app.state.cfg)
                                     pass
-                                raise  # 让任务保持 cancelled 状态，finally 里 await 时会抛 CancelledError
+                                raise  # 讓任務保持 cancelled 狀態，finally 裡 await 時會拋 CancelledError
 
                             except Exception as e:
-                                # 关键：异常也要让主循环“可结束”，否则 UI 卡死
+                                # 關鍵：異常也要讓主循環“可結束”，否則 UI 卡死
                                 await out_q.put(("agent.error", f"{type(e).__name__}: {e}"))
                                 logger.error(_format_exc(e))
 
@@ -3288,23 +3288,23 @@ async def ws_chat(ws: WebSocket, session_id: str):
                             if not client_attached:
                                 return False
 
-                            # 前端断开后只停止推送，不中断当前 turn 的执行与状态提交。
+                            # 前端斷開後只停止推送，不中斷當前 turn 的執行與狀態提交。
                             ok = await ws_send(ws, type_, data)
                             if not ok:
                                 client_attached = False
                             return ok
 
-                        # turn 开始（前端可禁用发送按钮/显示占位）
+                        # turn 開始（前端可禁用發送按鈕/顯示佔位）
                         await emit_turn_event("assistant.start", {})
 
-                        # 当前 assistant 分段缓冲：用于在 tool_start 到来前“封口”
+                        # 當前 assistant 分段緩衝：用於在 tool_start 到來前“封口”
                         seg_text = ""
                         seg_ts: Optional[float] = None
 
                         async def flush_segment(send_flush_event: bool):
                             """
-                            - send_flush_event=True：告诉前端立刻结束当前 assistant 气泡（不结束整个 turn）
-                            - 若 seg_text 有内容：写入 history（用于刷新/回放）
+                            - send_flush_event=True：告訴前端立刻結束當前 assistant 氣泡（不結束整個 turn）
+                            - 若 seg_text 有內容：寫入 history（用於刷新/回放）
                             """
                             nonlocal seg_text, seg_ts
 
@@ -3325,7 +3325,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
 
                         pump_task: Optional[asyncio.Task] = None
 
-                        # helper: 从 AIMessage 提取 tool_call_id（兼容不同 provider 的结构）
+                        # helper: 從 AIMessage 提取 tool_call_id（兼容不同 provider 的結構）
                         def _tool_call_ids_from_ai_message(m: BaseMessage) -> set[str]:
                             ids: set[str] = set()
 
@@ -3349,7 +3349,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
 
                             return ids
 
-                        # helper: new_messages 里有哪些 tool_call_id
+                        # helper: new_messages 裡有哪些 tool_call_id
                         def _tool_call_ids_in_msgs(msgs: List[BaseMessage]) -> set[str]:
                             ids: set[str] = set()
                             for m in msgs:
@@ -3357,7 +3357,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                     ids |= _tool_call_ids_from_ai_message(m)
                             return ids
 
-                        # helper: new_messages 里哪些 tool_call_id 已经有 ToolMessage 结果了
+                        # helper: new_messages 裡哪些 tool_call_id 已經有 ToolMessage 結果了
                         def _tool_result_ids_in_msgs(msgs: List[BaseMessage]) -> set[str]:
                             ids: set[str] = set()
                             for m in msgs:
@@ -3367,7 +3367,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                         ids.add(str(tcid))
                             return ids
 
-                        # helper: 把“已存在的 ToolMessage”强制替换成 cancelled（避免工具其实返回了但用户打断没看到，导致上下文和 UI 不一致）
+                        # helper: 把“已存在的 ToolMessage”強制替換成 cancelled（避免工具其實返回了但用戶打斷沒看到，導致上下文和 UI 不一致）
                         def _force_cancelled_tool_results(msgs: List[BaseMessage], cancel_ids: set[str]) -> List[BaseMessage]:
                             if not cancel_ids:
                                 return msgs
@@ -3424,36 +3424,36 @@ async def ws_chat(ws: WebSocket, session_id: str):
                             cancelled_tool_ids_from_ui: List[str],
                         ) -> List[BaseMessage]:
                             """
-                            返回：应该写回 sess.lc_messages 的消息序列（只包含“用户可见/认可”的那部分）
-                            - 工具：对未返回的 tool_call 补 ToolMessage({"cancelled": true})
-                            - 回复：用 interrupted_text 替换末尾 final AIMessage，避免把完整回复泄漏进上下文
+                            返回：應該寫回 sess.lc_messages 的消息序列（只包含“用戶可見/認可”的那部分）
+                            - 工具：對未返回的 tool_call 補 ToolMessage({"cancelled": true})
+                            - 回覆：用 interrupted_text 替換末尾 final AIMessage，避免把完整回覆洩漏進上下文
                             """
                             msgs = list(new_messages or [])
                             interrupted_text = (interrupted_text or "").strip()
 
-                            # 1) 工具：找出“AI 发起了 tool_call 但没有 ToolMessage 结果”的那些 id
+                            # 1) 工具：找出“AI 發起了 tool_call 但沒有 ToolMessage 結果”的那些 id
                             ai_tool_ids = _tool_call_ids_in_msgs(msgs)
                             tool_result_ids = _tool_result_ids_in_msgs(msgs)
                             pending_tool_ids = ai_tool_ids - tool_result_ids
 
-                            # UI 认为被取消的 tool（running -> cancelled）
+                            # UI 認為被取消的 tool（running -> cancelled）
                             ui_cancel_ids = {str(x) for x in (cancelled_tool_ids_from_ui or [])}
 
-                            # 统一要取消的集合：
-                            # - UI 侧 running 的（用户按下打断时看见的）
-                            # - 以及 messages 里缺结果的（防止漏标）
+                            # 統一要取消的集合：
+                            # - UI 側 running 的（用戶按下打斷時看見的）
+                            # - 以及 messages 裡缺結果的（防止漏標）
                             cancel_ids = set(ui_cancel_ids) | set(pending_tool_ids)
 
-                            # 2) 如果 new_messages 里已经有 ToolMessage(真实结果) 但用户打断了，
-                            #    为了“UI/上下文一致”，强制替换成 cancelled
+                            # 2) 如果 new_messages 裡已經有 ToolMessage(真實結果) 但用戶打斷了，
+                            #    為了“UI/上下文一致”，強制替換成 cancelled
                             msgs = _force_cancelled_tool_results(msgs, cancel_ids)
 
                             # 3) 注入缺失的 ToolMessage(cancelled)
                             msgs = _inject_cancelled_tool_messages(msgs, list(cancel_ids))
 
-                            # 4) 处理 assistant 最终文本（避免把完整 answer 写回）
-                            #    - 如果 interrupted_text 非空：用它替换最后一个“非 tool_call 的 AIMessage”
-                            #    - 如果 interrupted_text 为空：只在“末尾存在一个 non-toolcall AIMessage（且它后面没有 tool_call）”时移除它
+                            # 4) 處理 assistant 最終文本（避免把完整 answer 寫回）
+                            #    - 如果 interrupted_text 非空：用它替換最後一個“非 tool_call 的 AIMessage”
+                            #    - 如果 interrupted_text 為空：只在“末尾存在一個 non-toolcall AIMessage（且它後面沒有 tool_call）”時移除它
                             def _is_toolcall_ai(m: BaseMessage) -> bool:
                                 return isinstance(m, AIMessage) and bool(_tool_call_ids_from_ai_message(m))
 
@@ -3465,7 +3465,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                 c = getattr(m, "content", None)
                                 return isinstance(c, str) and bool(c.strip())
 
-                            # 找最后一个“文本 AIMessage（非 tool_call）”
+                            # 找最後一個“文本 AIMessage（非 tool_call）”
                             last_text_ai_idx = None
                             for i in range(len(msgs) - 1, -1, -1):
                                 if _is_text_ai(msgs[i]):
@@ -3476,13 +3476,13 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                 if last_text_ai_idx is None:
                                     msgs.append(AIMessage(content=interrupted_text))
                                 else:
-                                    # 用用户看见的部分替换，且丢弃后面所有消息（防止泄漏）
+                                    # 用用戶看見的部分替換，且丟棄後面所有消息（防止洩漏）
                                     msgs = msgs[:last_text_ai_idx] + [AIMessage(content=interrupted_text)]
                                 return msgs
 
-                            # interrupted_text 为空：用户没看见任何本段 token
-                            # 只移除“末尾的 final answer AIMessage”，避免把 unseen answer 写进上下文；
-                            # 但如果该 AIMessage 后面还有 tool_call（说明它是 pre-tool 文本），就不要删
+                            # interrupted_text 為空：用戶沒看見任何本段 token
+                            # 只移除“末尾的 final answer AIMessage”，避免把 unseen answer 寫進上下文；
+                            # 但如果該 AIMessage 後面還有 tool_call（說明它是 pre-tool 文本），就不要刪
                             if last_text_ai_idx is not None:
                                 has_toolcall_after = any(_is_toolcall_ai(m) for m in msgs[last_text_ai_idx + 1 :])
                                 if not has_toolcall_after:
@@ -3493,7 +3493,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                         pump_task: Optional[asyncio.Task] = None
                         cancel_wait_task: Optional[asyncio.Task] = None
 
-                        was_interrupted = False  # 本 turn 是否已经走了“打断收尾”
+                        was_interrupted = False  # 本 turn 是否已經走了“打斷收尾”
 
                         try:
                             async with mcp_sink_context(sink):
@@ -3501,18 +3501,18 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                 cancel_wait_task = asyncio.create_task(sess.cancel_event.wait())
 
                                 while True:
-                                    # 同时等：queue 出事件 或 cancel_event
+                                    # 同時等：queue 出事件 或 cancel_event
                                     get_task = asyncio.create_task(out_q.get())
                                     done, _ = await asyncio.wait(
                                         {get_task, cancel_wait_task},
                                         return_when=asyncio.FIRST_COMPLETED,
                                     )
 
-                                    # 优先处理队列事件（避免 done/flush 已经在队列里时被 cancel 抢占）
+                                    # 優先處理隊列事件（避免 done/flush 已經在隊列裡時被 cancel 搶佔）
                                     if get_task in done:
                                         kind, payload = get_task.result()
                                     else:
-                                        # cancel_event 触发：不再等 queue
+                                        # cancel_event 觸發：不再等 queue
                                         try:
                                             get_task.cancel()
                                             await get_task
@@ -3526,18 +3526,18 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                         kind, payload = ("agent.cancelled", None)
 
                                     # ------------------------
-                                    # 1) 处理打断
+                                    # 1) 處理打斷
                                     # ------------------------
                                     if kind == "agent.cancelled":
-                                        # 防止重复触发（cancel_event + pump_agent cancelled 都可能来一次）
+                                        # 防止重複觸發（cancel_event + pump_agent cancelled 都可能來一次）
                                         if was_interrupted:
                                             break
                                         was_interrupted = True
-                                        # 1.1 cancel agent 流（停止继续产出 token/工具）
+                                        # 1.1 cancel agent 流（停止繼續產出 token/工具）
                                         if pump_task and (not pump_task.done()):
                                             pump_task.cancel()
 
-                                        # 1.2 将所有 running 的工具卡片标记为 error
+                                        # 1.2 將所有 running 的工具卡片標記為 error
                                         cancelled_tool_recs: List[Dict[str, Any]] = []
                                         for tcid, idx in list(sess._tool_history_index.items()):
                                             rec = sess.history[idx]
@@ -3550,7 +3550,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                                 })
                                                 cancelled_tool_recs.append(rec)
 
-                                        # 推送 tool.end，确保前端停止 spinner
+                                        # 推送 tool.end，確保前端停止 spinner
                                         for rec in cancelled_tool_recs:
                                             await emit_turn_event("tool.end", {
                                                 "tool_call_id": rec["tool_call_id"],
@@ -3559,7 +3559,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                                 "is_error": True,
                                                 "summary": rec.get("summary"),
                                             })
-                                        # 1.3 把已输出的 seg_text 写入 history（UI 看到的内容）
+                                        # 1.3 把已輸出的 seg_text 寫入 history（UI 看到的內容）
                                         interrupted_text = (seg_text or "").strip()
                                         if interrupted_text:
                                             sess.history.append({
@@ -3569,7 +3569,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                                 "ts": seg_ts or time.time(),
                                             })
 
-                                        # 1.4 上下文：只写回“用户真实看到/认可”的消息序列
+                                        # 1.4 上下文：只寫回“用戶真實看到/認可”的消息序列
                                         cancelled_tool_ids = [rec["tool_call_id"] for rec in cancelled_tool_recs]
 
                                         commit_msgs = _sanitize_new_messages_on_cancel(
@@ -3581,11 +3581,11 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                         if commit_msgs:
                                             sess.lc_messages.extend(commit_msgs)
                                         elif interrupted_text:
-                                            # 极端情况：updates 没来得及给任何消息，但用户已看到 token
+                                            # 極端情況：updates 沒來得及給任何消息，但用戶已看到 token
                                             sess.lc_messages.append(AIMessage(content=interrupted_text))
 
 
-                                        # ★打断：只发 assistant.end，带 interrupted=true
+                                        # ★打斷：只發 assistant.end，帶 interrupted=true
                                         await emit_turn_event("assistant.end", {"text": interrupted_text, "interrupted": True})
 
                                         await store.save_session_state(sess)
@@ -3593,7 +3593,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                         break
 
                                     # ------------------------
-                                    # 2) 事件处理
+                                    # 2) 事件處理
                                     # ------------------------
                                     if kind == "assistant.delta":
                                         delta = payload or ""
@@ -3659,7 +3659,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                         err_text = str(payload or "unknown error")
                                         partial = (seg_text or "").strip()
 
-                                        # 把已输出部分落盘/落上下文（避免丢上下文）
+                                        # 把已輸出部分落盤/落上下文（避免丟上下文）
                                         if partial:
                                             sess.history.append({
                                                 "id": uuid.uuid4().hex[:12],
@@ -3672,7 +3672,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                         if new_messages:
                                             sess.lc_messages.extend(new_messages)
 
-                                        # ★ 真异常：只发 error（并带 partial_text 让前端结束当前气泡）
+                                        # ★ 真異常：只發 error（並帶 partial_text 讓前端結束當前氣泡）
                                         await emit_turn_event("error", {"message": err_text, "partial_text": partial})
                                         await store.save_session_state(sess)
                                         break
@@ -3680,21 +3680,21 @@ async def ws_chat(ws: WebSocket, session_id: str):
                         except WebSocketDisconnect:
                             return
                         except asyncio.CancelledError:
-                            # 连接关闭/任务取消：不当作 error
+                            # 連接關閉/任務取消：不當作 error
                             return
                         except Exception as e:
-                            # 如果已经走了打断收尾，别再发 error（避免“打断=报错”）
+                            # 如果已經走了打斷收尾，別再發 error（避免“打斷=報錯”）
                             if was_interrupted:
                                 return
                             await emit_turn_event("error", {"message": f"{type(e).__name__}: {e}", "partial_text": (seg_text or "").strip()})
                             logger.error(_format_exc(e))
                             return
                         finally:
-                            # 结束 cancel_wait_task
+                            # 結束 cancel_wait_task
                             if cancel_wait_task and (not cancel_wait_task.done()):
                                 cancel_wait_task.cancel()
 
-                            # pump_task 取消/收尾：避免 await 卡死，加一个短超时保护
+                            # pump_task 取消/收尾：避免 await 卡死，加一個短超時保護
                             if pump_task and (not pump_task.done()):
                                 pump_task.cancel()
                             if pump_task:
@@ -3709,7 +3709,7 @@ async def ws_chat(ws: WebSocket, session_id: str):
                                     debug_traceback_print(app.state.cfg)
                                     pass
 
-                        # 当前 ws 已断开：turn 已经完整收尾，结束旧 handler，等待前端重连。
+                        # 當前 ws 已斷開：turn 已經完整收尾，結束舊 handler，等待前端重連。
                         if not client_attached:
                             return
                 finally:

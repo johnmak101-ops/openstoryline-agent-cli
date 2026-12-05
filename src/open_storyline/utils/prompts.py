@@ -65,12 +65,12 @@ _builder = PromptBuilder()
 
 def get_prompt(name: str, lang: str = "zh", **kwargs:Any) -> str:
     """
-    获取单个 prompt
+    獲取單個 prompt
     
     Args:
         name: "task.role" 格式，如 "filter_clips.system"
-        lang: 语言
-        **kwargs: 模板变量
+        lang: 語言
+        **kwargs: 模板變量
     
     Example:
         get_prompt("filter_clips.system")

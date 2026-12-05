@@ -3,11 +3,11 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# C 扩展
+# C 擴展
 *.so
 *.pyd
 
-# 虚拟环境 / Conda 环境目录
+# 虛擬環境 / Conda 環境目錄
 .venv/
 venv/
 env/
@@ -16,14 +16,14 @@ env/
 .hypothesis/
 .superpowers/
 
-# 构建 / 发布产物
+# 構建 / 發佈產物
 build/
 dist/
 *.egg-info/
 *.egg
 pip-wheel-metadata/
 
-# 单元测试 / 覆盖率 / 缓存
+# 單元測試 / 覆蓋率 / 緩存
 .pytest_cache/
 .coverage
 .coverage.*
@@ -35,7 +35,7 @@ htmlcov/
 .pyre/
 .cache/
 
-# IDE / 编辑器配置
+# IDE / 編輯器配置
 .vscode/
 .idea/
 *.swp
@@ -45,11 +45,11 @@ htmlcov/
 # Jupyter
 .ipynb_checkpoints/
 
-# OS 级别垃圾文件
+# OS 級別垃圾文件
 .DS_Store
 Thumbs.db
 
-# 日志 / 临时文件
+# 日誌 / 臨時文件
 *.log
 logs/
 tmp/
@@ -57,14 +57,14 @@ temp/
 .server_cache/
 .storyline/.server_cache/
 
-# 本项目可能产生的大文件目录
+# 本項目可能產生的大文件目錄
 outputs/
 renders/
 checkpoints/
 models/
 project/
 
-# 环境/配置的敏感信息（你如果用 .env 管 secret）
+# 環境/配置的敏感資訊（你如果用 .env 管 secret）
 .env.local
 .env.*.local
 

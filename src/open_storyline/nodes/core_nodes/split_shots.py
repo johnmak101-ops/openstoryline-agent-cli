@@ -149,11 +149,11 @@ def enforce_shot_duration_constraints_on_split_points_seconds(
     max_shot_duration_milliseconds: Optional[int],
 ) -> List[float]:
     """
-    对“切分点(split points)”施加 min/max 时长约束（单位 ms）：
-    1) 若某段 < min：通过删除相应切分点，把它与相邻段拼接（优先向后拼；尾段太短则向前拼）。
-    2) 若某段 > max：在该段内部强制均匀切分（允许镜头内仍有镜头切换）。
+    對“切分點(split points)”施加 min/max 時長約束（單位 ms）：
+    1) 若某段 < min：通過刪除相應切分點，把它與相鄰段拼接（優先向後拼；尾段太短則向前拼）。
+    2) 若某段 > max：在該段內部強制均勻切分（允許鏡頭內仍有鏡頭切換）。
 
-    注意：这里在“调用 ffmpeg 前”调整 split points，从而避免切完后再做文件拼接（性能更好）。
+    注意：這裡在“調用 ffmpeg 前”調整 split points，從而避免切完後再做文件拼接（性能更好）。
     """
     duration_ms = int(total_duration_milliseconds)
 
@@ -212,12 +212,12 @@ def enforce_shot_duration_constraints_on_split_points_seconds(
             if segment_length_ms <= max_ms:
                 continue
 
-            # 最少切成 pieces 段，保证每段 <= max_ms
+            # 最少切成 pieces 段，保證每段 <= max_ms
             pieces = int(math.ceil(segment_length_ms / max_ms))
             if pieces <= 1:
                 continue
 
-            # 均匀分配（整数 ms），尽量避免“最后剩一小段”
+            # 均勻分配（整數 ms），儘量避免“最後剩一小段”
             base = segment_length_ms // pieces
             remainder = segment_length_ms % pieces  # 前 remainder 段多 1ms
 

@@ -1,3 +1,3 @@
-用户要求: {{user_request}}
-以下是clips详细信息: {{clip_captions}}
-总计片段个数为: {{clip_number}}
+用戶要求: {{user_request}}
+以下是clips詳細資訊: {{clip_captions}}
+總計片段個數為: {{clip_number}}

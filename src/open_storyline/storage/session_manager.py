@@ -70,8 +70,8 @@ class SessionLifecycleManager:
             # 86400 second = 1 day
             cutoff_time = now - (self.retention_days * 86400) 
 
-            valid_items = []      # 没过期且合法的 Session
-            expired_items = []    # 已经过期的 Session
+            valid_items = []      # 沒過期且合法的 Session
+            expired_items = []    # 已經過期的 Session
 
             # 2. Iterate and check
             for p in target_dir.iterdir():

@@ -98,7 +98,7 @@ def main():
     updated_meta = []
     needs_processing = False
 
-    # resource 根目录（用于算相对路径）
+    # resource 根目錄（用於算相對路徑）
     resource_root = os.path.abspath(os.path.join(input_dir, "../.."))
 
     for file_path in tqdm(files, desc="Labeling templates", unit="file"):
@@ -106,7 +106,7 @@ def main():
 
         rel_path = os.path.relpath(file_path, start=resource_root).replace("\\", "/")
 
-        # 未变化，直接复用
+        # 未變化，直接複用
         if md5 in md5_map:
             updated_meta.append(md5_map[md5])
             continue
@@ -123,7 +123,7 @@ def main():
             tqdm.write(f"⚠️ Failed on {rel_path}: {e}")
             continue
 
-        # 补充字段
+        # 補充字段
         res["id"] = md5
         res["path"] = rel_path
 

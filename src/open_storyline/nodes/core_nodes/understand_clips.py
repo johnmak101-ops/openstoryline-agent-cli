@@ -86,7 +86,7 @@ class UnderstandClipsNode(BaseNode):
                 clip_captions.append(out_item)
                 continue
 
-            # 组装 media
+            # 組裝 media
             media: list[Any] = []
 
             if kind == "image":

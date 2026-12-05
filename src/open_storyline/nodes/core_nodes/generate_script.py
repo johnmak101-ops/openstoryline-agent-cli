@@ -186,7 +186,7 @@ def _estimate_script_budget(duration_sec: float) -> dict[str, Any]:
     min_chars = int(round(duration_sec * 3))
     max_chars = int(round(duration_sec * 5))
 
-    # 防止极短组变成 0
+    # 防止極短組變成 0
     min_chars = max(min_chars, 8)
     max_chars = max(max_chars, min_chars + 6)
 

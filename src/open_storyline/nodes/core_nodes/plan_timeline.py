@@ -903,5 +903,5 @@ class PlanTimelineNode(BaseNode):
             use_beats=use_beats,
         )
 
-        node_state.node_summary.info_for_user("时间线组织成功")
+        node_state.node_summary.info_for_user("時間線組織成功")
         return result

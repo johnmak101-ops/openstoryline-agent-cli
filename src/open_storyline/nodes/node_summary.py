@@ -148,7 +148,7 @@ class NodeSummary:
     def get_logs_by_level(
         self,
         level:str ,
-        compress_log: bool=False, # 暂时未实现 TODO
+        compress_log: bool=False, # 暫時未實現 TODO
     ) -> Dict[str,Any]:
         self.all_logs = {
             self.ERROR: self.log_error,

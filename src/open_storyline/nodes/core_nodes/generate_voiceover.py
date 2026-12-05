@@ -60,17 +60,17 @@ class GenerateVoiceoverNode(BaseNode):
         # 2) Provider selection
         provider_name = (inputs.get("provider") or "").strip()
         if not provider_name:
-            node_state.node_summary.info_for_user("未找到可生成配音的tts提供商，使用默认")
+            node_state.node_summary.info_for_user("未找到可生成配音的tts提供商，使用默認")
             provider_name = self._DEFAULT_PROVIDER
 
         handler = self._get_provider_handler(provider_name)
-        node_state.node_summary.info_for_user(f"TTS 服务：{provider_name}")
+        node_state.node_summary.info_for_user(f"TTS 服務：{provider_name}")
 
         # 3) Prepare output directory
         artifact_id = node_state.artifact_id
         session_id = node_state.session_id
         if not artifact_id or not session_id:
-            raise ValueError("缺失 artifact_id / session_id，无法生成配音输出目录")
+            raise ValueError("缺失 artifact_id / session_id，無法生成配音輸出目錄")
 
         output_dir = self.server_cache_dir / str(session_id) / str(artifact_id)
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -309,7 +309,7 @@ class GenerateVoiceoverNode(BaseNode):
     
     def _resolve_minimax_env_secret(self, key: str) -> Optional[str]:
         """
-        从环境变量读取 minimax 的密钥/配置
+        從環境變量讀取 minimax 的密鑰/配置
         """
         key = str(key).strip()
         if not key:
@@ -491,7 +491,7 @@ class GenerateVoiceoverNode(BaseNode):
             "volume_ratio": float(tts_params.get("volume_ratio", 1.0)),
             "pitch_ratio": float(tts_params.get("pitch_ratio", 1.0)),
         }
-        # 可选字段
+        # 可選字段
         for k in ("emotion", "language"):
             if k in tts_params:
                 audio_cfg[k] = tts_params[k]

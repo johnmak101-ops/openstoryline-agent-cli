@@ -335,7 +335,7 @@ if __name__ == "__main__":
     client = DashScopeVisionClient(api_key="")
     file_path, response = client.generate(
         task_type="video_generation",
-        prompt="以一镜到底的方式拍摄，场景丝滑过渡",
+        prompt="以一鏡到底的方式拍攝，場景絲滑過渡",
         model="wan2.2-kf2v-flash",
         first_frame=_normalize_media_input(""),
         last_frame=_normalize_media_input(""),

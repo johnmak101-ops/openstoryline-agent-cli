@@ -13,137 +13,137 @@ const SESSION_LIST_KEY = "openstoryline_session_list_v1";
 const __OS_LANG_STORAGE_KEY = "openstoryline_lang_v1";
 
 const QUICK_PROMPTS = [
-  { zh: "详细介绍一下你能做什么", en: "Please describe in detail what you can do." },
-  { zh: "帮我找10个夏日海滩素材，剪一个欢快的旅行vlog", en: "Please help me find some summer beach footage and edit it into a 30-second travel vlog." },
-  { zh: "我准备长期批量做同类视频，先帮我剪一条示范成片；之后把这套偏好总结成可复用的剪辑风格 Skill。", en: "I plan to produce similar videos in batches over a long period. First, help me edit a sample video; then, help me summarize this set of preferences into a reusable editing style skill."},
-  { zh: "根据我的素材内容，仿照鲁迅文风生成文案。", en: "Based on my footage, please generate a Shakespearean-style video script."},
-  { zh: "帮我找一些中国春节相关素材，筛选出最有年味的场景，选择喜庆的 BGM", en: "Please help me find some materials related to Chinese New Year, filter out the most festive scenes, and choose celebratory background music."},
+  { zh: "詳細介紹一下你能做什麼", en: "Please describe in detail what you can do." },
+  { zh: "幫我找10個夏日海灘素材，剪一個歡快的旅行vlog", en: "Please help me find some summer beach footage and edit it into a 30-second travel vlog." },
+  { zh: "我準備長期批量做同類影片，先幫我剪一條示範成片；之後把這套偏好總結成可複用的剪輯風格 Skill。", en: "I plan to produce similar videos in batches over a long period. First, help me edit a sample video; then, help me summarize this set of preferences into a reusable editing style skill."},
+  { zh: "根據我的素材內容，仿照魯迅文風生成文案。", en: "Based on my footage, please generate a Shakespearean-style video script."},
+  { zh: "幫我找一些中國春節相關素材，篩選出最有年味的場景，選擇喜慶的 BGM", en: "Please help me find some materials related to Chinese New Year, filter out the most festive scenes, and choose celebratory background music."},
 ];
 
 const __OS_I18N = {
   zh: {
     // topbar
-    "main.greeting": "🎬 你好，创作者",
-    "topbar.lang_title": "切换语言",
-    "topbar.lang_aria": "语言切换",
+    "main.greeting": "🎬 你好，創作者",
+    "topbar.lang_title": "切換語言",
+    "topbar.lang_aria": "語言切換",
     "topbar.lang_zh": "中",
     "topbar.lang_en": "EN",
-    "topbar.link1": "github 链接",
-    "topbar.link2": "使用手册",
-    "topbar.node_map": "节点地图",
+    "topbar.link1": "github 連結",
+    "topbar.link2": "使用手冊",
+    "topbar.node_map": "節點地圖",
 
     // aria
-    "aria.sidebar": "侧边栏",
-    "aria.sidebar_scroll": "侧边栏滚动区",
-    "aria.sidebar_model_select": "对话模型选择",
-    "composer.placeholder": "提出任何剪辑需求（Enter 发送，shift + Enter 换行）",
-    "assistant.placeholder": "正在调用大模型中…",
-    "composer.quick_prompt": "插入提示语",
+    "aria.sidebar": "側邊欄",
+    "aria.sidebar_scroll": "側邊欄滾動區",
+    "aria.sidebar_model_select": "對話模型選擇",
+    "composer.placeholder": "提出任何剪輯需求（Enter 發送，shift + Enter 換行）",
+    "assistant.placeholder": "正在調用大模型中…",
+    "composer.quick_prompt": "插入提示語",
 
     // sidebar
-    "sidebar.toggle": "收起/展开侧边栏",
-    "sidebar.new_chat": "创建新对话",
-    "sidebar.history_title": "对话历史",
-    "sidebar.history_empty": "暂无历史会话",
-    "sidebar.history_aria": "历史会话列表",
-    "sidebar.model_label": "对话模型",
-    "sidebar.model_select_aria": "选择对话模型",
-    "sidebar.custom_model_box_aria": "自定义模型配置",
-    "sidebar.custom_model_title": "自定义模型",
-    "sidebar.custom_llm_subtitle": "LLM（对话/文案）",
-    "sidebar.custom_llm_model_ph": "模型名称，例如 deepseek-chat / gpt-4o-mini",
+    "sidebar.toggle": "收起/展開側邊欄",
+    "sidebar.new_chat": "創建新對話",
+    "sidebar.history_title": "對話歷史",
+    "sidebar.history_empty": "暫無歷史會話",
+    "sidebar.history_aria": "歷史會話列表",
+    "sidebar.model_label": "對話模型",
+    "sidebar.model_select_aria": "選擇對話模型",
+    "sidebar.custom_model_box_aria": "自定義模型配置",
+    "sidebar.custom_model_title": "自定義模型",
+    "sidebar.custom_llm_subtitle": "LLM（對話/文案）",
+    "sidebar.custom_llm_model_ph": "模型名稱，例如 deepseek-chat / gpt-4o-mini",
     "sidebar.custom_llm_baseurl_ph": "Base URL，例如 https://api.xxx.com/v1",
     "sidebar.custom_llm_apikey_ph": "API Key",
     "sidebar.custom_vlm_subtitle": "VLM（素材理解）",
-    "sidebar.custom_vlm_model_ph": "模型名称，例如 qwen-vl-plus / gpt-4o",
+    "sidebar.custom_vlm_model_ph": "模型名稱，例如 qwen-vl-plus / gpt-4o",
     "sidebar.custom_vlm_baseurl_ph": "Base URL，例如 https://api.xxx.com/v1",
     "sidebar.custom_vlm_apikey_ph": "API Key",
-    "sidebar.custom_hint": "提示：API Key 仅用于本会话的服务端调用；页面与 Tool trace 会自动脱敏，不会显示明文。",
-    "sidebar.tts_box_aria": "TTS 服务配置",
+    "sidebar.custom_hint": "提示：API Key 僅用於本會話的服務端調用；頁面與 Tool trace 會自動脫敏，不會顯示明文。",
+    "sidebar.tts_box_aria": "TTS 服務配置",
     "sidebar.tts_title": "TTS 配置",
-    "sidebar.tts_provider_select_aria": "选择 TTS 服务厂家",
-    "sidebar.tts_default": "使用默认配置",
-    "sidebar.tts_hint": "提示：字段留空将使用 config.toml 中的配置。",
-    "sidebar.tts_field_suffix": "（留空则使用服务器默认）",
-    "sidebar.ai_transition_box_aria": "AI 转场服务配置",
-    "sidebar.ai_transition_title": "AI 转场配置",
-    "sidebar.ai_transition_provider_select_aria": "选择 AI 转场服务厂家",
-    "sidebar.ai_transition_default": "使用默认配置",
-    "sidebar.ai_transition_hint": "提示：字段填写不完整则将使用 config.toml 中的配置。",
-    "sidebar.ai_transition_warning_aria": "AI 转场资源消耗提示",
-    "sidebar.ai_transition_warning_title": "高资源消耗提示",
-    "sidebar.ai_transition_warning_body": "AI 转场会额外触发模型调用，资源消耗通常显著高于常规文案或配音流程，单条转场价格通常在0.5~4元之间，建议按需使用。",
-    "sidebar.use_custom_model": "使用自定义模型",
+    "sidebar.tts_provider_select_aria": "選擇 TTS 服務廠家",
+    "sidebar.tts_default": "使用默認配置",
+    "sidebar.tts_hint": "提示：字段留空將使用 config.toml 中的配置。",
+    "sidebar.tts_field_suffix": "（留空則使用服務器默認）",
+    "sidebar.ai_transition_box_aria": "AI 轉場服務配置",
+    "sidebar.ai_transition_title": "AI 轉場配置",
+    "sidebar.ai_transition_provider_select_aria": "選擇 AI 轉場服務廠家",
+    "sidebar.ai_transition_default": "使用默認配置",
+    "sidebar.ai_transition_hint": "提示：字段填寫不完整則將使用 config.toml 中的配置。",
+    "sidebar.ai_transition_warning_aria": "AI 轉場資源消耗提示",
+    "sidebar.ai_transition_warning_title": "高資源消耗提示",
+    "sidebar.ai_transition_warning_body": "AI 轉場會額外觸發模型調用，資源消耗通常顯著高於常規文案或配音流程，單條轉場價格通常在0.5~4元之間，建議按需使用。",
+    "sidebar.use_custom_model": "使用自定義模型",
     "sidebar.llm_label": "LLM 模型",
     "sidebar.vlm_label": "VLM 模型",
-    "sidebar.llm_select_aria": "选择 LLM 模型",
-    "sidebar.vlm_select_aria": "选择 VLM 模型",
-    "sidebar.custom_llm_title": "LLM 自定义模型",
-    "sidebar.custom_vlm_title": "VLM 自定义模型",
-    "sidebar.custom_llm_box_aria": "LLM 自定义模型配置",
-    "sidebar.custom_vlm_box_aria": "VLM 自定义模型配置",
+    "sidebar.llm_select_aria": "選擇 LLM 模型",
+    "sidebar.vlm_select_aria": "選擇 VLM 模型",
+    "sidebar.custom_llm_title": "LLM 自定義模型",
+    "sidebar.custom_vlm_title": "VLM 自定義模型",
+    "sidebar.custom_llm_box_aria": "LLM 自定義模型配置",
+    "sidebar.custom_vlm_box_aria": "VLM 自定義模型配置",
 
     "sidebar.pexels_box_aria": "Pexels API Key 配置",
     "sidebar.pexels_title": "Pexels 配置",
-    "sidebar.pexels_mode_select_aria": "选择 Pexels Key 模式",
-    "sidebar.pexels_default": "使用默认配置",
-    "sidebar.pexels_custom": "使用自定义 key",
+    "sidebar.pexels_mode_select_aria": "選擇 Pexels Key 模式",
+    "sidebar.pexels_default": "使用默認配置",
+    "sidebar.pexels_custom": "使用自定義 key",
     "sidebar.pexels_apikey_ph": "Pexels API Key",
-    "sidebar.pexels_hint": "提示：默认配置会优先使用 config.toml 的 search_media.pexels_api_key；为空时工具内部会从环境变量读取。",
+    "sidebar.pexels_hint": "提示：默認配置會優先使用 config.toml 的 search_media.pexels_api_key；為空時工具內部會從環境變量讀取。",
 
-    "sidebar.help.cta": "点击查看配置教程",
-    "sidebar.help.llm": "LLM 主要用于对话，在工具内部也被用来生成文案/分组/选择BGM等。",
-    "sidebar.help.vlm": "VLM 用于素材理解（图像/视频理解）。自定义时请确认模型支持多模态输入。",
-    "sidebar.help.pexels": "Pexels 用于搜索网络素材。免责声明：OpenStoryline 搜索的网络素材均来自Pexels，通过Pexels下载的素材仅用于体验Open-Storyline剪辑效果，不允许再分发或出售。我们只提供工具，所有通过本工具下载和使用的素材（如 Pexels 图像）都由用户自行通过 API 获取，我们不对用户生成的视频内容、素材的合法性或因使用本工具导致的任何版权/肖像权纠纷承担责任。使用时请遵循 Pexels 的许可协议。",
-    "sidebar.help.tts": "用于从文案生成配音。",
-    "sidebar.help.ai_transition": "用于为片段之间生成 AI 转场。",
-    "sidebar.help.pexels_home_link": "点击进入 Pexels 官方网站",
-    "sidebar.help.pexels_terms_link": "查看 Pexels 用户协议",
+    "sidebar.help.cta": "點擊查看配置教程",
+    "sidebar.help.llm": "LLM 主要用於對話，在工具內部也被用來生成文案/分組/選擇BGM等。",
+    "sidebar.help.vlm": "VLM 用於素材理解（圖像/影片理解）。自定義時請確認模型支持多模態輸入。",
+    "sidebar.help.pexels": "Pexels 用於搜尋網絡素材。免責聲明：OpenStoryline 搜尋的網絡素材均來自Pexels，通過Pexels下載的素材僅用於體驗Open-Storyline剪輯效果，不允許再分發或出售。我們只提供工具，所有通過本工具下載和使用的素材（如 Pexels 圖像）都由用戶自行通過 API 獲取，我們不對用戶生成的影片內容、素材的合法性或因使用本工具導致的任何版權/肖像權糾紛承擔責任。使用時請遵循 Pexels 的許可協議。",
+    "sidebar.help.tts": "用於從文案生成配音。",
+    "sidebar.help.ai_transition": "用於為片段之間生成 AI 轉場。",
+    "sidebar.help.pexels_home_link": "點擊進入 Pexels 官方網站",
+    "sidebar.help.pexels_terms_link": "查看 Pexels 用戶協議",
 
     // common
-    "common.retry_after_suffix": "（{seconds}s后再试）",
+    "common.retry_after_suffix": "（{seconds}s後再試）",
 
     // toast
-    "toast.interrupt_failed": "打断失败：{msg}",
-    "toast.pending_limit": "待发送素材已达上限（{max} 个），请先发送/删除后再上传。",
-    "toast.pending_limit_partial": "最多还能上传 {remain} 个素材（上限 {max}）。将只上传前 {remain} 个。",
-    "toast.uploading": "正在上传素材中… {pct}%{extra}",
-    "toast.uploading_file": "正在上传素材（{i}/{n}）：{name}… {pct}%{extra}",
-    "toast.upload_failed": "上传失败：{msg}",
-    "toast.delete_failed": "删除失败：{msg}",
-    "toast.uploading_cannot_send": "素材正在上传中，上传完成后才能发送。",
-    "toast.switch_while_streaming": "正在生成回复，暂时无法切换会话。请先等待完成或打断当前回复。",
-    "toast.session_restore_unavailable": "暂时无法从服务器恢复会话（网络或服务繁忙）。请稍后刷新或重试；本地会话 ID 已保留。",
-    "toast.uploading_interrupt_send": "素材正在上传中，暂时无法发送新消息。已为你打断当前回复；上传完成后再按 Enter 发送。",
-    "toast.media_all_filtered": "仅支持上传视频或图片文件。",
-    "toast.media_partial_filtered": "已过滤 {n} 个不支持的文件类型，仅上传视频/图片。",
-    "toast.audio_not_supported": "暂不支持音频文件上传（后端尚未支持音频处理）。",
+    "toast.interrupt_failed": "打斷失敗：{msg}",
+    "toast.pending_limit": "待發送素材已達上限（{max} 個），請先發送/刪除後再上傳。",
+    "toast.pending_limit_partial": "最多還能上傳 {remain} 個素材（上限 {max}）。將只上傳前 {remain} 個。",
+    "toast.uploading": "正在上傳素材中… {pct}%{extra}",
+    "toast.uploading_file": "正在上傳素材（{i}/{n}）：{name}… {pct}%{extra}",
+    "toast.upload_failed": "上傳失敗：{msg}",
+    "toast.delete_failed": "刪除失敗：{msg}",
+    "toast.uploading_cannot_send": "素材正在上傳中，上傳完成後才能發送。",
+    "toast.switch_while_streaming": "正在生成回覆，暫時無法切換會話。請先等待完成或打斷當前回覆。",
+    "toast.session_restore_unavailable": "暫時無法從服務器恢復會話（網絡或服務繁忙）。請稍後刷新或重試；本地會話 ID 已保留。",
+    "toast.uploading_interrupt_send": "素材正在上傳中，暫時無法發送新消息。已為你打斷當前回覆；上傳完成後再按 Enter 發送。",
+    "toast.media_all_filtered": "僅支持上傳影片或圖片文件。",
+    "toast.media_partial_filtered": "已過濾 {n} 個不支持的文件類型，僅上傳影片/圖片。",
+    "toast.audio_not_supported": "暫不支持音頻文件上傳（後端尚未支持音頻處理）。",
 
     // tools
-    "tool.card.default_name": "工具调用",
+    "tool.card.default_name": "工具調用",
     "tool.card.fallback_name": "MCP 工具",
 
-    "tool.preview.render_title": "成片预览",
-    "tool.preview.other_videos": "其它视频（点击预览）",
-    "tool.preview.videos": "视频（点击预览）",
-    "tool.preview.images": "图片（点击预览）",
-    "tool.preview.audio": "音频",
-    "tool.preview.listen": "试听",
-    "tool.preview.split_shots": "镜头切分结果（点击预览）",
+    "tool.preview.render_title": "成片預覽",
+    "tool.preview.other_videos": "其它影片（點擊預覽）",
+    "tool.preview.videos": "影片（點擊預覽）",
+    "tool.preview.images": "圖片（點擊預覽）",
+    "tool.preview.audio": "音頻",
+    "tool.preview.listen": "試聽",
+    "tool.preview.split_shots": "鏡頭切分結果（點擊預覽）",
 
-    "tool.preview.btn_modal": "弹窗预览",
-    "tool.preview.btn_open": "打开",
+    "tool.preview.btn_modal": "彈窗預覽",
+    "tool.preview.btn_open": "打開",
 
-    "tool.preview.more_items": "还有 {n} 个未展示",
-    "tool.preview.more_audios": "还有 {n} 个音频未展示",
+    "tool.preview.more_items": "還有 {n} 個未展示",
+    "tool.preview.more_audios": "還有 {n} 個音頻未展示",
 
-    "tool.preview.label.audio": "音频 {i}",
-    "tool.preview.label.video": "视频 {i}",
-    "tool.preview.label.image": "图片 {i}",
-    "tool.preview.label.shot": "镜头 {i}",
+    "tool.preview.label.audio": "音頻 {i}",
+    "tool.preview.label.video": "影片 {i}",
+    "tool.preview.label.image": "圖片 {i}",
+    "tool.preview.label.shot": "鏡頭 {i}",
 
-    "preview.unsupported": "该类型暂不支持内嵌预览：",
-    "preview.open_download": "打开/下载",
+    "preview.unsupported": "該類型暫不支持內嵌預覽：",
+    "preview.open_download": "打開/下載",
   },
   en: {
     // topbar
@@ -333,8 +333,8 @@ function __applyI18n(root = document) {
   });
 }
 
-// Provider 动态字段 placeholder（suffix）重渲染：
-// - 创建 input 时会写入 data-os-ph-base / data-os-ph-suffix
+// Provider 動態字段 placeholder（suffix）重渲染：
+// - 創建 input 時會寫入 data-os-ph-base / data-os-ph-suffix
 function __rerenderProviderFieldPlaceholders(root = document) {
   root.querySelectorAll("input[data-os-ph-base]").forEach((el) => {
     const base = String(el.getAttribute("data-os-ph-base") || "");
@@ -443,7 +443,7 @@ function __osApplyTopbarLinks(root = document) {
   );
 
   nodes.forEach((a) => {
-    // 1) 动态 suffix：优先
+    // 1) 動態 suffix：優先
     const sufZh = a.getAttribute("data-link-suffix-zh") || "";
     const sufEn = a.getAttribute("data-link-suffix-en") || "";
     const suf = a.getAttribute("data-link-suffix") || "";
@@ -455,7 +455,7 @@ function __osApplyTopbarLinks(root = document) {
       return;
     }
 
-    // 2) 静态 zh/en URL
+    // 2) 靜態 zh/en URL
     const zh = a.getAttribute("data-link-zh") || "";
     const en = a.getAttribute("data-link-en") || "";
     const href = (lang === "en") ? (en || zh) : (zh || en);
@@ -485,7 +485,7 @@ function __applyLang(lang, { persist = true } = {}) {
 (() => {
   const stored = __osLoadLang();
   const initial = stored || __osNormLang(document.documentElement.lang || "zh");
-  __applyLang(initial, { persist: stored != null }); // 有存储就保留；没存储就不写入
+  __applyLang(initial, { persist: stored != null }); // 有存儲就保留；沒存儲就不寫入
 })();
 
 
@@ -567,7 +567,7 @@ class ApiClient {
         size: file.size,
         mime_type: file.type,
         last_modified: file.lastModified,
-        chunk_size: chunkSize, // 服务端可忽略（以服务端配置为准）
+        chunk_size: chunkSize, // 服務端可忽略（以服務端配置為準）
       }),
     });
     if (!r.ok) throw new Error(await this._readFetchError(r));
@@ -578,7 +578,7 @@ class ApiClient {
     return new Promise((resolve, reject) => {
       const form = new FormData();
       form.append("index", String(index));
-      // 这里用 blob（分片），而不是整文件
+      // 這裡用 blob（分片），而不是整文件
       form.append("chunk", blob, "chunk");
 
       const xhr = new XMLHttpRequest();
@@ -604,7 +604,7 @@ class ApiClient {
           return;
         }
 
-        // 错误：尽量把 JSON detail 解析成可读信息
+        // 錯誤：儘量把 JSON detail 解析成可讀資訊
         const text = xhr.responseText || "";
         let msg = text || `HTTP ${xhr.status}`;
         try {
@@ -638,7 +638,7 @@ class ApiClient {
     } catch {}
   }
 
-  // 单文件：init -> chunk... -> complete
+  // 單文件：init -> chunk... -> complete
   async uploadMediaChunked(sessionId, file, { chunkSize, onProgress } = {}) {
     const init = await this.initResumableMedia(sessionId, file, { chunkSize });
     const uploadId = init.upload_id;
@@ -646,7 +646,7 @@ class ApiClient {
 
     const totalChunks = Number(init.total_chunks) || Math.ceil((file.size || 0) / cs) || 1;
 
-    let confirmed = 0; // 已完成分片字节数（本文件内）
+    let confirmed = 0; // 已完成分片字節數（本文件內）
     try {
       for (let i = 0; i < totalChunks; i++) {
         const start = i * cs;
@@ -655,7 +655,7 @@ class ApiClient {
 
         await this.uploadResumableChunk(sessionId, uploadId, i, blob, (loaded) => {
           if (typeof onProgress === "function") {
-            // confirmed + 当前分片已上传字节
+            // confirmed + 當前分片已上傳字節
             onProgress(Math.min(file.size, confirmed + (loaded || 0)), file.size);
           }
         });
@@ -666,7 +666,7 @@ class ApiClient {
 
       return await this.completeResumableMedia(sessionId, uploadId);
     } catch (e) {
-      // 失败尽量清理服务端临时文件
+      // 失敗儘量清理服務端臨時文件
       await this.cancelResumableMedia(sessionId, uploadId);
       throw e;
     }
@@ -697,7 +697,7 @@ class WsClient {
     this.ws = new WebSocket(this.url);
 
     this.ws.onopen = () => {
-      // 心跳（可选）
+      // 心跳（可選）
       this._timer = setInterval(() => {
         if (this.ws && this.ws.readyState === 1) {
           this.send("ping", {});
@@ -723,7 +723,7 @@ class WsClient {
       
       if (this._closedByUser) return;
 
-      // session 不存在就不要重连
+      // session 不存在就不要重連
       if (ev && ev.code === 4404) {
         localStorage.removeItem(SESSION_ID_KEY);
         location.reload();
@@ -769,11 +769,11 @@ class ChatUI {
     this.toolMediaDomById = new Map();
     this.currentAssistant = null; // { bubbleEl, rawText }
 
-    this.mdStreaming = true;          // 是否启用流式 markdown
+    this.mdStreaming = true;          // 是否啟用流式 markdown
     this._mdRaf = 0;                  // requestAnimationFrame id
     this._mdTimer = null;             // setTimeout id
-    this._mdLastRenderAt = 0;         // 上次渲染时间
-    this._mdRenderInterval = 80;      // 渲染时间间隔
+    this._mdLastRenderAt = 0;         // 上次渲染時間
+    this._mdRenderInterval = 80;      // 渲染時間間隔
 
     this._toolUi = this._loadToolUiConfig();
 
@@ -893,7 +893,7 @@ class ChatUI {
   clearAll() {
     this.chatEl.innerHTML = "";
 
-    // 停掉所有假进度条 timer
+    // 停掉所有假進度條 timer
     for (const [, dom] of this.toolDomById) {
       if (dom && dom._fakeTimer) {
         clearInterval(dom._fakeTimer);
@@ -907,7 +907,7 @@ class ChatUI {
     if (this.devLogEl) this.devLogEl.innerHTML = "";
     this.devDomByID.clear()
 
-    // 清掉 tool 外部媒体块
+    // 清掉 tool 外部媒體塊
     if (this.toolMediaDomById) {
       for (const [, dom] of this.toolMediaDomById) {
         try { dom?.wrap?.remove(); } catch {}
@@ -920,7 +920,7 @@ class ChatUI {
   setBubbleContent(bubbleEl, text, { markdown = true } = {}) {
     const s = String(text ?? "");
 
-    // 纯文本模式：用于 user bubble（避免 marked 生成 <p> 导致默认 margin 撑大气泡）
+    // 純文本模式：用於 user bubble（避免 marked 生成 <p> 導致默認 margin 撐大氣泡）
     if (!markdown || !window.marked || !window.DOMPurify) {
       bubbleEl.textContent = s;
       return;
@@ -1104,7 +1104,7 @@ class ChatUI {
     const cur = this.currentAssistant;
     cur.rawText += (delta || "");
 
-    // 节流：避免每 token 都 parse + sanitize
+    // 節流：避免每 token 都 parse + sanitize
     const now = Date.now();
     const due = now - this._mdLastRenderAt >= this._mdRenderInterval;
 
@@ -1128,12 +1128,12 @@ class ChatUI {
     }
     const cur = this.currentAssistant;
     cur.rawText = (text ?? cur.rawText ?? "").trim();
-    this.setBubbleContent(cur.bubbleEl, cur.rawText || "（未生成最终答复）");
+    this.setBubbleContent(cur.bubbleEl, cur.rawText || "（未生成最終答覆）");
     this.currentAssistant = null;
     this.maybeAutoScroll(wasNearBottom, { behavior: "auto" });
   }
 
-  // 结束当前 assistant 分段（用于 tool.start 前封口）
+  // 結束當前 assistant 分段（用於 tool.start 前封口）
   flushAssistantSegment() {
     const wasNearBottom = this.isNearBottom();
     const cur = this.currentAssistant;
@@ -1141,7 +1141,7 @@ class ChatUI {
 
     const text = (cur.rawText || "").trim();
     if (!text) {
-      // 没有任何 token（只有占位文案）=> 直接移除
+      // 沒有任何 token（只有佔位文案）=> 直接移除
       if (cur.wrapEl) cur.wrapEl.remove();
     } else {
       this.setBubbleContent(cur.bubbleEl, text);
@@ -1151,7 +1151,7 @@ class ChatUI {
     this.maybeAutoScroll(wasNearBottom, { behavior: "auto" });
   }
 
-  // 结束整个 turn（对应后端 assistant.end）
+  // 結束整個 turn（對應後端 assistant.end）
   endAssistantTurn(text) {
     const wasNearBottom = this.isNearBottom();
     const s = String(text ?? "").trim();
@@ -1159,7 +1159,7 @@ class ChatUI {
     if (this.currentAssistant) {
       const cur = this.currentAssistant;
 
-      // 如果服务端给了最终文本，以服务端为准
+      // 如果服務端給了最終文本，以服務端為準
       if (s) cur.rawText = s;
 
       const finalText = (cur.rawText || "").trim();
@@ -1174,7 +1174,7 @@ class ChatUI {
       return;
     }
 
-    // 没有正在流的 bubble：只有当确实有文本时才新建一条
+    // 沒有正在流的 bubble：只有當確實有文本時才新建一條
     if (s) {
       this.startAssistantMessage({ placeholder: false });
       const cur = this.currentAssistant;
@@ -1288,7 +1288,7 @@ class ChatUI {
 
     if (dom.fill) dom.fill.style.width = `${Math.round(p * 100)}%`;
 
-    // 百分比：最多显示 99%
+    // 百分比：最多顯示 99%
     const pct = Math.min(99, Math.max(0, Math.floor(p * 100)));
     if (dom.pctEl) dom.pctEl.textContent = `${pct}%`;
   }
@@ -1380,7 +1380,7 @@ class ChatUI {
     if (typeof summary === "object") return summary;
 
     if (typeof summary === "string") {
-      // 后端可能把 summary 转成 JSON 字符串
+      // 後端可能把 summary 轉成 JSON 字符串
       try {
         const obj = JSON.parse(summary);
         return (obj && typeof obj === "object") ? obj : null;
@@ -1391,7 +1391,7 @@ class ChatUI {
     return null;
   }
 
-  // tool 卡片：按 tool_call_id upsert（可折叠、极简、带状态符号）
+  // tool 卡片：按 tool_call_id upsert（可摺疊、極簡、帶狀態符號）
   upsertToolCard(tool_call_id, patch) {
     const wasNearBottom = this.isNearBottom();
     const clamp01 = (n) => Math.max(0, Math.min(1, Number.isFinite(n) ? n : 0));
@@ -1418,12 +1418,12 @@ class ChatUI {
 
       const details = document.createElement("details");
       details.className = "tool-card";
-      details.open = false; // 强制默认折叠
+      details.open = false; // 強制默認摺疊
 
       const head = document.createElement("summary");
       head.className = "tool-head";
 
-      // 单行：状态符号 + 工具名 + args 预览（ellipsis）
+      // 單行：狀態符號 + 工具名 + args 預覽（ellipsis）
       const line = document.createElement("div");
       line.className = "tool-line";
 
@@ -1445,7 +1445,7 @@ class ChatUI {
       line.appendChild(left);
       line.appendChild(argsPreviewEl);
 
-      // 自定义短进度条 + 百分比
+      // 自定義短進度條 + 百分比
       const progRow = document.createElement("div");
       progRow.className = "tool-progress-row";
 
@@ -1466,7 +1466,7 @@ class ChatUI {
       head.appendChild(line);
       head.appendChild(progRow);
 
-      // 展开内容：args + summary
+      // 展開內容：args + summary
       const bodyWrap = document.createElement("div");
       bodyWrap.className = "tool-body-wrap";
 
@@ -1475,7 +1475,7 @@ class ChatUI {
 
       const preview = document.createElement("div");
       preview.className = "tool-preview";
-      preview.style.display = "none"; // 永久隐藏：不在 tool-card 内展示媒体
+      preview.style.display = "none"; // 永久隱藏：不在 tool-card 內展示媒體
 
       bodyWrap.appendChild(pre);
       bodyWrap.appendChild(preview);
@@ -1495,7 +1495,7 @@ class ChatUI {
       this.toolDomById.set(tool_call_id, dom);
     }
   
-    // merge patch -> dom.data（关键：progress/end 不传 args 时要保留 start 的 args）
+    // merge patch -> dom.data（關鍵：progress/end 不傳 args 時要保留 start 的 args）
     const d = dom.data || {};
     const merged = {
       server: (patch && patch.server != null) ? patch.server : d.server,
@@ -1527,7 +1527,7 @@ class ChatUI {
     const displayName = this._toolDisplayName(merged.server, merged.name);
     dom.nameEl.textContent = displayName;
 
-    // 状态符号
+    // 狀態符號
     dom.statusEl.classList.remove("is-running", "is-success", "is-error");
     if (st === "running") {
       dom.statusEl.textContent = "";
@@ -1540,7 +1540,7 @@ class ChatUI {
       dom.statusEl.classList.add("is-error");
     }
 
-    // args 预览（单行）
+    // args 預覽（單行）
     dom.argsPreviewEl.style.display = "none";
     dom.argsPreviewEl.textContent = "";
 
@@ -1581,12 +1581,12 @@ class ChatUI {
     }
 
 
-    // 展开体内容（完整展示参数/消息/结果摘要）
+    // 展開體內容（完整展示參數/消息/結果摘要）
     const lines = [];
     if (merged.args != null) lines.push(`args = ${JSON.stringify(merged.args, null, 2)}`);
     if (merged.message) lines.push(`message: ${merged.message}`);
     if (merged.summary != null) {
-      // 把“可见的 \n”解码成真实换行
+      // 把“可見的 \n”解碼成真實換行
       const unescapeVisible = (s) => {
         if (typeof s !== "string") return s;
         return s
@@ -1625,12 +1625,12 @@ class ChatUI {
     if (merged && merged.summary != null) {
       this._upsertToolMediaMessage(tool_call_id, merged, dom);
     } else {
-      // 没 summary 就清理对应媒体块（通常发生在 running/progress 阶段）
+      // 沒 summary 就清理對應媒體塊（通常發生在 running/progress 階段）
       this._removeToolMediaMessage(tool_call_id);
     }
   }
 
-  // 语言切换时：把已存在的 tool 卡片标题也刷新
+  // 語言切換時：把已存在的 tool 卡片標題也刷新
   rerenderToolCards() {
     if (!this.toolDomById) return;
 
@@ -1643,7 +1643,7 @@ class ChatUI {
   }
 
   appendDevSummary(tool_call_id, { server, name, summary, is_error } = {}) {
-    // 只有 developer mode 才输出
+    // 只有 developer mode 才輸出
     if (!document.body.classList.contains("dev-mode")) return;
     if (!this.devLogEl) return;
     if (!tool_call_id) return;
@@ -1653,7 +1653,7 @@ class ChatUI {
 
     let summaryText = "";
     if (summary == null) {
-      summaryText = "（无 summary）";
+      summaryText = "（無 summary）";
     } else if (typeof summary === "string") {
       summaryText = summary;
     } else {
@@ -1684,7 +1684,7 @@ class ChatUI {
       dom.pre.textContent = summaryText;
     }
 
-    // 自动滚到底部，便于实时追踪
+    // 自動滾到底部，便於實時追蹤
     requestAnimationFrame(() => {
       const el = this.devLogEl;
       if (!el) return;
@@ -1692,7 +1692,7 @@ class ChatUI {
     });
   }
 
-  // 工具调用结果中展示视频、图片、音频
+  // 工具調用結果中展示影片、圖片、音頻
   _stripUrlQueryHash(u) {
     return String(u ?? "").split("#")[0].split("?")[0];
   }
@@ -1746,7 +1746,7 @@ class ChatUI {
       const url = this._normalizePreviewUrl(raw);
       if (!url) continue;
 
-      // 关键：kind 用 raw 判定（因为 /preview?path=... 本身不带后缀）
+      // 關鍵：kind 用 raw 判定（因為 /preview?path=... 本身不帶後綴）
       const kind = this._guessMediaKindFromUrl(String(raw));
       if (kind === "unknown") continue;
 
@@ -1755,7 +1755,7 @@ class ChatUI {
       seen.add(key);
 
       out.push({
-        url,                               // 可访问 URL：网络/或 /api/.../preview?path=...
+        url,                               // 可訪問 URL：網絡/或 /api/.../preview?path=...
         kind,
         name: this._basenameFromUrl(String(raw)),
       });
@@ -1863,7 +1863,7 @@ class ChatUI {
     const grid = document.createElement("div");
     grid.className = "tool-media-grid";
 
-    // 根据宽高给 thumb 打标签，动态调整 aspect-ratio
+    // 根據寬高給 thumb 打標籤，動態調整 aspect-ratio
     const applyThumbAspect = (thumb, w, h) => {
       const W = Number(w) || 0;
       const H = Number(h) || 0;
@@ -1898,7 +1898,7 @@ class ChatUI {
         img.src = it.url;
         img.alt = it.name || "";
 
-        // FIX(1): 强制不裁切（不依赖 CSS 是否命中/是否被覆盖）
+        // FIX(1): 強制不裁切（不依賴 CSS 是否命中/是否被覆蓋）
         img.style.objectFit = "contain";
         img.style.objectPosition = "center";
 
@@ -1913,14 +1913,14 @@ class ChatUI {
         v.muted = true;
         v.playsInline = true;
 
-        // FIX(1): 强制不裁切
+        // FIX(1): 強制不裁切
         v.style.objectFit = "contain";
         v.style.objectPosition = "center";
 
         const apply = () => applyThumbAspect(thumb, v.videoWidth, v.videoHeight);
-        // 先绑定，再设置 src，避免缓存命中导致事件丢失
+        // 先綁定，再設置 src，避免緩存命中導致事件丟失
         v.addEventListener("loadedmetadata", apply, { once: true });
-        // 少数浏览器/资源场景 loadedmetadata 不稳定，再用 loadeddata 兜底一次
+        // 少數瀏覽器/資源場景 loadedmetadata 不穩定，再用 loadeddata 兜底一次
         v.addEventListener("loadeddata", apply, { once: true });
 
         v.src = it.url;
@@ -1973,25 +1973,25 @@ class ChatUI {
     }
   }
 
-  // 在 chat 列表中，把“媒体预览块”插在 tool-card 后面（不放进 tool-card）
+  // 在 chat 列表中，把“媒體預覽塊”插在 tool-card 後面（不放進 tool-card）
   _upsertToolMediaMessage(tool_call_id, merged, toolCardDom) {
     if (!tool_call_id) return;
 
     const summary = merged?.summary;
     if (summary == null) {
-      // 没 summary 就不展示（也可选择清理旧的）
+      // 沒 summary 就不展示（也可選擇清理舊的）
       this._removeToolMediaMessage(tool_call_id);
       return;
     }
 
-    // 从 summary.preview_urls 提取媒体
+    // 從 summary.preview_urls 提取媒體
     const media = this._extractMediaItemsFromSummary(summary);
     if (!media || !media.length) {
       this._removeToolMediaMessage(tool_call_id);
       return;
     }
 
-    // 已存在就复用（并确保位置在 tool-card 之后）
+    // 已存在就複用（並確保位置在 tool-card 之後）
     let dom = this.toolMediaDomById.get(tool_call_id);
 
     const wasNearBottom = this.isNearBottom();
@@ -2004,13 +2004,13 @@ class ChatUI {
       card.className = "media-card";
 
       const preview = document.createElement("div");
-      // 复用现有 tool-preview 的样式与内部 block 结构
+      // 複用現有 tool-preview 的樣式與內部 block 結構
       preview.className = "tool-preview";
 
       card.appendChild(preview);
       wrap.appendChild(card);
 
-      // 插入到 tool-card 之后（保证顺序：tool card -> media）
+      // 插入到 tool-card 之後（保證順序：tool card -> media）
       if (toolCardDom && toolCardDom.wrap && toolCardDom.wrap.parentNode) {
         toolCardDom.wrap.after(wrap);
       } else {
@@ -2022,7 +2022,7 @@ class ChatUI {
 
       this.maybeAutoScroll(wasNearBottom, { behavior: "auto" });
     } else {
-      // 如果 DOM 顺序被打乱，强制挪回 tool-card 后面
+      // 如果 DOM 順序被打亂，強制挪回 tool-card 後面
       try {
         if (toolCardDom && toolCardDom.wrap && dom.wrap && toolCardDom.wrap.nextSibling !== dom.wrap) {
           toolCardDom.wrap.after(dom.wrap);
@@ -2040,7 +2040,7 @@ class ChatUI {
     const st = this._normToolState(merged?.state);
     const summary = merged?.summary;
 
-    // running 且无 summary：清空，避免复用上一轮残留
+    // running 且無 summary：清空，避免複用上一輪殘留
     if (st === "running" && summary == null) {
       dom.preview.innerHTML = "";
       dom.preview._lastMediaKey = "";
@@ -2087,7 +2087,7 @@ class ChatUI {
 
     dom.preview.innerHTML = "";
 
-    // Render：成片直接内嵌展示（第一条 video）
+    // Render：成片直接內嵌展示（第一條 video）
     if (isRender && videos.length) {
       dom.preview.appendChild(this._makeInlineVideoBlock(videos[0], __t("tool.preview.render_title")));
 
@@ -2114,18 +2114,18 @@ class ChatUI {
         }));
       }
 
-      // 关键节点：完成后默认展开，做到“直接展示成片”
+      // 關鍵節點：完成後默認展開，做到“直接展示成片”
       if (st !== "running" && dom.details) dom.details.open = true;
       return;
     }
 
-    // 配音/音乐：优先展示试听
+    // 配音/音樂：優先展示試聽
     if (isTtsOrMusic && audios.length) {
       dom.preview.appendChild(this._makeAudioListBlock(audios, __t("tool.preview.listen")));
       if (st !== "running" && dom.details) dom.details.open = true;
     }
 
-    // 镜头切分：展示切分后视频（可点击弹窗预览）
+    // 鏡頭切分：展示切分後影片（可點擊彈窗預覽）
     if (videos.length) {
       dom.preview.appendChild(this._makeMediaGridBlock(videos, {
         title: isSplitShots ? __t("tool.preview.split_shots") : __t("tool.preview.videos"),
@@ -2136,7 +2136,7 @@ class ChatUI {
       if (isSplitShots && st !== "running" && dom.details) dom.details.open = true;
     }
 
-    // 图片
+    // 圖片
     if (images.length) {
       dom.preview.appendChild(this._makeMediaGridBlock(images, {
         title: __t("tool.preview.images"),
@@ -2146,7 +2146,7 @@ class ChatUI {
       }));
     }
 
-    // 其它工具也可能产生音频：给一个通用展示
+    // 其它工具也可能產生音頻：給一個通用展示
     if (!isTtsOrMusic && audios.length) {
       dom.preview.appendChild(this._makeAudioListBlock(audios, __t("tool.preview.audio")));
     }
@@ -2155,45 +2155,45 @@ class ChatUI {
   _isLikelyLocalPath(s) {
     s = String(s ?? "").trim();
     if (!s) return false;
-    // 相对路径：.xxx 或 xxx/yyy；绝对路径：/xxx/yyy
+    // 相對路徑：.xxx 或 xxx/yyy；絕對路徑：/xxx/yyy
     if (s.startsWith(".") || s.startsWith("/")) return true;
-    // windows 盘符（可选兜底）
+    // windows 盤符（可選兜底）
     if (/^[a-zA-Z]:[\\/]/.test(s)) return true;
     return false;
   }
 
   
 
-  // 只认为“显式 scheme”的才是网络 URL，避免把 .server_cache/... 误判成 http(s) 相对 URL
+  // 只認為“顯式 scheme”的才是網絡 URL，避免把 .server_cache/... 誤判成 http(s) 相對 URL
   _isAbsoluteNetworkUrl(s) {
     s = String(s ?? "").trim().toLowerCase();
     return s.startsWith("http://") || s.startsWith("https://") || s.startsWith("blob:");
   }
 
-  // 已经是你服务端可直接访问的相对路径（不要再走 preview 代理）
+  // 已經是你服務端可直接訪問的相對路徑（不要再走 preview 代理）
   _isServedRelativeUrlPath(s) {
     s = String(s ?? "").trim();
     return s.startsWith("/api/") || s.startsWith("/static/");
   }
 
-  // 判断“服务器本地路径”
+  // 判斷“服務器本地路徑”
   // - .server_cache/..
   // - ./xxx/..
   // - /abs/path/.. （但排除 /api/, /static/）
   // - windows: C:\...
-  // - 其它不带 scheme 且包含 / 或 \ 的相对路径（例如 outputs/xxx.mp4）
+  // - 其它不帶 scheme 且包含 / 或 \ 的相對路徑（例如 outputs/xxx.mp4）
   _isLikelyServerLocalPath(s) {
     s = String(s ?? "").trim();
     if (!s) return false;
 
-    if (this._isServedRelativeUrlPath(s)) return false; // 已可访问
+    if (this._isServedRelativeUrlPath(s)) return false; // 已可訪問
 
     if (/^[a-zA-Z]:[\\/]/.test(s)) return true; // Windows drive
     if (s.startsWith(".") || s.startsWith("./") || s.startsWith(".\\")) return true;
 
-    if (s.startsWith("/")) return true; // 绝对路径（同样排除 /api,/static 已在上面处理）
+    if (s.startsWith("/")) return true; // 絕對路徑（同樣排除 /api,/static 已在上面處理）
 
-    // 没 scheme，但像路径（含斜杠）
+    // 沒 scheme，但像路徑（含斜槓）
     if (!this._isAbsoluteNetworkUrl(s) && (s.includes("/") || s.includes("\\"))) return true;
 
     return false;
@@ -2205,18 +2205,18 @@ class ChatUI {
     return `/api/sessions/${encodeURIComponent(sid)}/preview?path=${encodeURIComponent(String(p ?? ""))}`;
   }
 
-  // 将 preview_urls 里的 raw 字符串转为真正可在浏览器加载的 URL
+  // 將 preview_urls 裡的 raw 字符串轉為真正可在瀏覽器載入的 URL
   _normalizePreviewUrl(raw) {
     const s = String(raw ?? "").trim();
     if (!s) return null;
 
-    // 1) 已可访问的相对 URL
+    // 1) 已可訪問的相對 URL
     if (this._isServedRelativeUrlPath(s)) return s;
 
-    // 2) 显式网络 URL
+    // 2) 顯式網絡 URL
     if (this._isAbsoluteNetworkUrl(s)) return s;
 
-    // 3) 本地路径 -> preview 代理
+    // 3) 本地路徑 -> preview 代理
     if (this._isLikelyServerLocalPath(s)) return this._localPathToPreviewUrl(s);
 
     return null;
@@ -2308,7 +2308,7 @@ class ChatUI {
 
 
   bindModalClose() {
-    // 防止重复绑定（openPreview 里也会兜底调用一次）
+    // 防止重複綁定（openPreview 裡也會兜底調用一次）
     if (this._modalBound) return;
     this._modalBound = true;
 
@@ -2316,44 +2316,44 @@ class ChatUI {
       if (e) {
         e.preventDefault();
         e.stopPropagation();
-        // 同一元素上其它监听也停掉，避免“关闭后又被底层点击重新打开”
+        // 同一元素上其它監聽也停掉，避免“關閉後又被底層點擊重新打開”
         if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
       }
       this.closePreview();
     };
 
-    // 1) 明确绑定 backdrop/close
+    // 1) 明確綁定 backdrop/close
     if (this.modalBackdrop) {
       this.modalBackdrop.addEventListener("click", close, true); // capture
-      this.modalBackdrop.addEventListener("pointerdown", close, true); // 兼容移动端/某些浏览器
+      this.modalBackdrop.addEventListener("pointerdown", close, true); // 兼容移動端/某些瀏覽器
     }
     if (this.modalClose) {
       this.modalClose.addEventListener("click", close, true);
       this.modalClose.addEventListener("pointerdown", close, true);
     }
 
-    // 2) 兜底：document capture 里判断“点到内容区外”就关闭
+    // 2) 兜底：document capture 裡判斷“點到內容區外”就關閉
     document.addEventListener("click", (e) => {
       if (!this.modalEl || this.modalEl.classList.contains("hidden")) return;
 
       const t = e.target;
 
-      // 点到 close（或其子元素） => 关闭
+      // 點到 close（或其子元素） => 關閉
       if (this.modalClose && (t === this.modalClose || this.modalClose.contains(t))) {
         close(e);
         return;
       }
 
-      // 点到内容区内部 => 不关闭（允许操作 video controls/滚动等）
+      // 點到內容區內部 => 不關閉（允許操作 video controls/滾動等）
       if (this.modalContent && (t === this.modalContent || this.modalContent.contains(t))) {
         return;
       }
 
-      // 其他任何地方（含 click 穿透到页面底层）=> 关闭
+      // 其他任何地方（含 click 穿透到頁面底層）=> 關閉
       close(e);
     }, true);
 
-    // 3) Esc 关闭
+    // 3) Esc 關閉
     document.addEventListener("keydown", (e) => {
       if (!this.modalEl || this.modalEl.classList.contains("hidden")) return;
       if (e.key === "Escape") {
@@ -2460,10 +2460,10 @@ class App {
 
     this.canceling = false;
 
-    // 保存“发送箭头”的原始 SVG
+    // 保存“發送箭頭”的原始 SVG
     this._sendIconSend = this.sendBtn ? this.sendBtn.innerHTML : "";
 
-    // “打断”图标：白色实心正方形
+    // “打斷”圖標：白色實心正方形
     this._sendIconStop = `
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="5" y="5" width="14" height="14" rx="1.2" fill="currentColor" stroke="none"></rect>
@@ -2475,7 +2475,7 @@ class App {
     this._recoveryPollTimer = 0;
     this._recoveryPollInFlight = false;
 
-    // 防止 “发送后到 assistant.start 前” 的短暂切换窗口
+    // 防止 “發送後到 assistant.start 前” 的短暫切換窗口
     this._switchLockUntilAssistantStart = false;
     this._switchLockTimer = 0;
 
@@ -2503,8 +2503,8 @@ class App {
       this._switchLockTimer = 0;
     }
 
-    // 极端情况下（网络抖动/WS 事件丢失）assistant.start 可能迟迟不到：
-    // 给一个超时自动释放，避免“永久无法切换会话”。
+    // 極端情況下（網絡抖動/WS 事件丟失）assistant.start 可能遲遲不到：
+    // 給一個超時自動釋放，避免“永久無法切換會話”。
     this._switchLockTimer = setTimeout(() => {
       this._switchLockTimer = 0;
       this._switchLockUntilAssistantStart = false;
@@ -2571,11 +2571,11 @@ class App {
     await this.loadProviderUiSchema("tts");
     await this.loadProviderUiSchema("ai_transition");
 
-    // 先加载本地会话列表
+    // 先載入本地會話列表
     this.sessionHistory = this._loadSessionHistory();
     this._renderSessionHistory();
 
-    // 复用 localStorage 当前会话；如果失效就创建新 session
+    // 複用 localStorage 當前會話；如果失效就創建新 session
     const saved = localStorage.getItem(SESSION_ID_KEY);
     if (saved) {
       const st = await this._bootstrapRestoreSavedSession(saved);
@@ -2629,26 +2629,26 @@ class App {
   _saveSessionHistory(list) {
     if (!Array.isArray(list)) return;
     try {
-      // 根据 created_at 倒序排序再裁剪，确保持久化里保留“最新的 50 个会话”，并与 UI 排序一致
+      // 根據 created_at 倒序排序再裁剪，確保持久化裡保留“最新的 50 個會話”，並與 UI 排序一致
       const sorted = list
         .slice()
         .sort((a, b) => (Number(b?.created_at) || 0) - (Number(a?.created_at) || 0));
       const trimmed = sorted.slice(0, 50);
       localStorage.setItem(SESSION_LIST_KEY, JSON.stringify(trimmed));
     } catch {
-      // 忽略存储错误（Safari 无痕等）
+      // 忽略存儲錯誤（Safari 無痕等）
     }
   }
 
   _newChatTitle() {
     const lang = __osNormLang(this.lang || "zh");
-    return (lang === "en") ? "New chat" : "新对话";
+    return (lang === "en") ? "New chat" : "新對話";
   }
 
   _isNewChatTitle(title) {
     const t = String(title || "").trim();
     if (!t) return true;
-    return t === "新对话" || t === "New chat";
+    return t === "新對話" || t === "New chat";
   }
 
   _deriveSessionTitle(snapshot, fallbackId) {
@@ -2660,13 +2660,13 @@ class App {
       if (title.length > 32) title = title.slice(0, 32) + "…";
       return title;
     }
-    // 还没输入任何内容：显示“新对话”
+    // 還沒輸入任何內容：顯示“新對話”
     return this._newChatTitle();
   }
 
   _deriveSessionPreview(snapshot) {
     const history = (snapshot && Array.isArray(snapshot.history)) ? snapshot.history : [];
-    // 优先最后一条用户消息，其次助手
+    // 優先最後一條用戶消息，其次助手
     let last = null;
     for (let i = history.length - 1; i >= 0; i--) {
       const it = history[i];
@@ -2709,7 +2709,7 @@ class App {
         ...item,
         title: title || item.title || "",
         last_preview: preview || item.last_preview || "",
-        // updated_at 仅作元信息保存，不参与排序；更新不会影响列表顺序
+        // updated_at 僅作元資訊保存，不參與排序；更新不會影響列表順序
         updated_at: now,
         has_user: (item.has_user || false) || hasUser,
       };
@@ -2925,7 +2925,7 @@ class App {
       return;
     }
 
-    // 始终按创建时间倒序展示，点击切换会话不会改变顺序
+    // 始終按創建時間倒序展示，點擊切換會話不會改變順序
     list.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
 
     for (const item of list) {
@@ -2964,14 +2964,14 @@ class App {
     if (!this.sessionId) return false;
     const item = this._getSessionHistoryItem(this.sessionId);
     const hasUser = !!(item && item.has_user);
-    // “新对话/草稿会话”的判定：只看是否出现过用户消息。
-    // 说明：上传了素材但还没发送第一条消息时，仍然应该被视为同一个“新对话”，避免无限创建多个新会话。
+    // “新對話/草稿會話”的判定：只看是否出現過用戶消息。
+    // 說明：上傳了素材但還沒發送第一條消息時，仍然應該被視為同一個“新對話”，避免無限創建多個新會話。
     return !hasUser;
   }
 
   _findAnyBlankSessionId() {
     if (!Array.isArray(this.sessionHistory) || !this.sessionHistory.length) return null;
-    // 复用“最新的空会话”，保证“全局只保留一个新对话”的交互更符合直觉
+    // 複用“最新的空會話”，保證“全局只保留一個新對話”的交互更符合直覺
     const blanks = this.sessionHistory
       .filter((it) => it && !it.has_user && it.id)
       .slice()
@@ -2990,7 +2990,7 @@ class App {
         title: this._newChatTitle(),
         last_preview: "",
         has_user: false,
-        created_at: now, // 视为“新对话”，刷新创建时间使其成为最新
+        created_at: now, // 視為“新對話”，刷新創建時間使其成為最新
         updated_at: now,
       };
     });
@@ -3000,7 +3000,7 @@ class App {
   }
 
   _handleMissingSessionOnClick(sessionId) {
-    // 遇到错误时，直接从本地列表移除，并用 toast 提示
+    // 遇到錯誤時，直接從本地列表移除，並用 toast 提示
     const sid = String(sessionId || "").trim();
     if (!sid) return;
 
@@ -3010,7 +3010,7 @@ class App {
     const lang = __osNormLang(this.lang || "zh");
     const msg = (lang === "en")
       ? "This chat has expired or is no longer available and has been removed from history."
-      : "该会话已失效或不可用，已从历史列表中移除。";
+      : "該會話已失效或不可用，已從歷史列表中移除。";
     if (this.ui && typeof this.ui.showToast === "function") {
       this.ui.showToast(msg);
       setTimeout(() => this.ui.hideToast(), 2000);
@@ -3147,7 +3147,7 @@ class App {
         input.type = secret ? "password" : "text";
         input.autocomplete = "off";
         const basePh = String(f?.placeholder || label).trim();
-        const needSuffix = !f?.placeholder; // 仅当 schema 没给 placeholder 时，加“留空使用默认”的 suffix
+        const needSuffix = !f?.placeholder; // 僅當 schema 沒給 placeholder 時，加“留空使用默認”的 suffix
 
         input.setAttribute("data-os-ph-base", basePh);
         input.setAttribute("data-os-ph-suffix", needSuffix ? "1" : "0");
@@ -3184,13 +3184,13 @@ class App {
   //   const v = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
 
   //   if (v === null) {
-  //   // 首次访问：默认收起，并写入本地存储（后续刷新保持一致）
+  //   // 首次訪問：默認收起，並寫入本地存儲（後續刷新保持一致）
   //     document.body.classList.add("sidebar-collapsed");
   //     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, "1");
   //     return;
   //   }
 
-  //   // 已有配置：1 收起，0 展开
+  //   // 已有配置：1 收起，0 展開
   //   document.body.classList.toggle("sidebar-collapsed", v === "1");
   // }
 
@@ -3198,7 +3198,7 @@ class App {
   //   const v = localStorage.getItem(DEVBAR_COLLAPSED_KEY);
 
   //   if (v === null) {
-  //     // 首次访问：默认收起
+  //     // 首次訪問：默認收起
   //     document.body.classList.add("devbar-collapsed");
   //     localStorage.setItem(DEVBAR_COLLAPSED_KEY, "1");
   //     return;
@@ -3212,12 +3212,12 @@ class App {
 
     if (this.streaming) {
       this.sendBtn.innerHTML = this._sendIconStop;
-      this.sendBtn.setAttribute("aria-label", "打断");
-      this.sendBtn.title = "打断";
+      this.sendBtn.setAttribute("aria-label", "打斷");
+      this.sendBtn.title = "打斷";
     } else {
       this.sendBtn.innerHTML = this._sendIconSend;
-      this.sendBtn.setAttribute("aria-label", "发送");
-      this.sendBtn.title = "发送";
+      this.sendBtn.setAttribute("aria-label", "發送");
+      this.sendBtn.title = "發送";
     }
   }
 
@@ -3231,7 +3231,7 @@ class App {
 
     try {
       await this.api.cancelTurn(this.sessionId);
-      // 不需要本地立刻 finalize，等后端 assistant.end 来收尾并把上下文写干净
+      // 不需要本地立刻 finalize，等後端 assistant.end 來收尾並把上下文寫乾淨
     } catch (e) {
       this.canceling = false;
       this._updateComposerDisabledState();
@@ -3342,7 +3342,7 @@ class App {
     const vlmModels = (snapshot && Array.isArray(snapshot.vlm_models)) ? snapshot.vlm_models : [];
     const vlmCurrent = (snapshot && typeof snapshot.vlm_model_key === "string") ? snapshot.vlm_model_key : "";
 
-    // 确保至少有一个选项
+    // 確保至少有一個選項
     const llmList = (llmModels && llmModels.length) ? llmModels.slice() : (llmCurrent ? [llmCurrent] : []);
     const vlmList = (vlmModels && vlmModels.length) ? vlmModels.slice() : (vlmCurrent ? [vlmCurrent] : []);
 
@@ -3466,9 +3466,9 @@ class App {
       }
     }
 
-    // 统一 payload：{ provider, <provider>:{...} }
+    // 統一 payload：{ provider, <provider>:{...} }
     const out = { provider };
-    out[provider] = params; // 允许为空 {}
+    out[provider] = params; // 允許為空 {}
     return out;
   }
 
@@ -3554,8 +3554,8 @@ class App {
   }
 
   _updateComposerDisabledState() {
-    // - streaming=true：sendBtn 是“打断键”，必须可点（除非正在 canceling）
-    // - streaming=false：uploading=true 时不能发送 => 禁用
+    // - streaming=true：sendBtn 是“打斷鍵”，必須可點（除非正在 canceling）
+    // - streaming=false：uploading=true 時不能發送 => 禁用
     const disableSend = this.canceling ? true : (!this.streaming && this.uploading);
     if (this.sendBtn) this.sendBtn.disabled = disableSend;
 
@@ -3568,18 +3568,18 @@ class App {
     const el = this.promptInput;
     if (!el) return;
 
-    // 读取 CSS 的 max-height（比如 180px），读不到就 fallback
+    // 讀取 CSS 的 max-height（比如 180px），讀不到就 fallback
     const cs = window.getComputedStyle(el);
     const mh = parseFloat(cs.maxHeight);
     const maxPx = Number.isFinite(mh) && mh > 0 ? mh : 180;
 
-    // 先让它回到 auto，才能正确拿到 scrollHeight
+    // 先讓它回到 auto，才能正確拿到 scrollHeight
     el.style.height = "auto";
 
     const next = Math.min(el.scrollHeight, maxPx);
     el.style.height = next + "px";
 
-    // 没超过上限：隐藏滚动条；超过上限：出现滚动条
+    // 沒超過上限：隱藏滾動條；超過上限：出現滾動條
     el.style.overflowY = (el.scrollHeight > maxPx) ? "auto" : "hidden";
   }
 
@@ -3657,7 +3657,7 @@ class App {
         const target = e.target.closest("[data-session-id]");
         if (!target) return;
 
-        // 正在生成回复时禁止切换会话，避免未完成内容丢失
+        // 正在生成回覆時禁止切換會話，避免未完成內容丟失
         if (this._isSwitchBlocked()) {
           this._showSwitchWhileStreamingToast();
           return;
@@ -3671,7 +3671,7 @@ class App {
           await this.useSession(sid, snap);
         } catch (err) {
           console.warn("[session] failed to restore session", sid, err);
-          // 仅当明确 404（会话不存在）时才清理本地记录；其它错误不要误删
+          // 僅當明確 404（會話不存在）時才清理本地記錄；其它錯誤不要誤刪
           if (isSessionNotFoundError(err)) {
             this._handleMissingSessionOnClick(sid);
             return;
@@ -3680,7 +3680,7 @@ class App {
           const lang = __osNormLang(this.lang || "zh");
           const msg = (lang === "en")
             ? "Failed to load this chat for now. Please try again later."
-            : "暂时无法加载该会话，请稍后重试。";
+            : "暫時無法載入該會話，請稍後重試。";
           if (this.ui && typeof this.ui.showToast === "function") {
             this.ui.showToast(msg);
             setTimeout(() => this.ui.hideToast(), 2000);
@@ -3715,12 +3715,12 @@ class App {
       this.pexelsKeyModeSelect.addEventListener("change", () => this._syncConfigPanels());
     }
 
-    // devbar toggle（仅 developer_mode=true 时 devbar 会显示）
+    // devbar toggle（僅 developer_mode=true 時 devbar 會顯示）
     if (this.devbarToggleBtn) {
       this.devbarToggleBtn.addEventListener("click", () => this.toggleDevbar());
     }
 
-    // uploader（按钮选择 + 拖拽上传）
+    // uploader（按鈕選擇 + 拖拽上傳）
     if (this.uploadBtn && this.fileInput) {
       this.uploadBtn.addEventListener("click", () => this.fileInput.click());
 
@@ -3732,8 +3732,8 @@ class App {
       });
     }
 
-    // 拖拽上传：允许用户把文件拖到整个页面
-    // 仅对“文件拖拽”拦截，避免影响文本拖动等其他行为
+    // 拖拽上傳：允許用戶把文件拖到整個頁面
+    // 僅對“文件拖拽”攔截，避免影響文本拖動等其他行為
     const rootEl = document.body || document.documentElement;
     const composerEl = document.querySelector(".composer");
     if (rootEl) {
@@ -3797,7 +3797,7 @@ class App {
     }
 
 
-    // pending 删除：用事件委托
+    // pending 刪除：用事件委託
     $("#pendingRow").addEventListener("click", async (e) => {
       const el = e.target;
       if (!el.classList.contains("media-remove")) return;
@@ -3817,7 +3817,7 @@ class App {
     // send
     this.sendBtn.addEventListener("click", () => this.sendPrompt({ source: "button" }));
     this.promptInput.addEventListener("keydown", (e) => {
-      // 避免中文输入法“正在组词/选词”时按 Enter 误触发发送
+      // 避免中文輸入法“正在組詞/選詞”時按 Enter 誤觸發發送
       if (e.isComposing || e.keyCode === 229) return;
 
       if (e.key === "Enter" && !e.shiftKey) {
@@ -3846,7 +3846,7 @@ class App {
       });
     }
 
-    // PATCH: prompt 自动长高
+    // PATCH: prompt 自動長高
     if (this.promptInput && !this._promptAutoResizeBound) {
       this._promptAutoResizeBound = true;
 
@@ -3854,7 +3854,7 @@ class App {
       this.promptInput.addEventListener("input", resize);
       window.addEventListener("resize", resize, { passive: true });
 
-      // 首次初始化/切换会话后确保高度正确
+      // 首次初始化/切換會話後確保高度正確
       requestAnimationFrame(resize);
     }
 
@@ -3881,14 +3881,14 @@ class App {
       return /\.(mp3|wav|m4a|aac|flac|ogg|opus)$/.test(name);
     };
 
-    // 仅允许视频/图片（音频暂不支持：后端没有处理逻辑）
+    // 僅允許影片/圖片（音頻暫不支持：後端沒有處理邏輯）
     const isSupportedMediaFile = (f) => {
       if (!f) return false;
       const type = String(f.type || "").toLowerCase();
       if (type.startsWith("video/") || type.startsWith("image/")) {
         return true;
       }
-      // 对部分没有正确 MIME 的文件，fallback 到后缀判断
+      // 對部分沒有正確 MIME 的文件，fallback 到後綴判斷
       const name = String(f.name || "").toLowerCase();
       return /\.(mp4|mov|m4v|avi|mkv|webm|flv|wmv|jpg|jpeg|png|gif|webp|bmp|tiff)$/.test(name);
     };
@@ -3899,7 +3899,7 @@ class App {
     const filteredCount = beforeCount - files.length;
 
     if (!files.length) {
-      // 全部被过滤，直接提示并返回
+      // 全部被過濾，直接提示並返回
       try {
         if (audioCount > 0) {
           this.ui.showToastI18n("toast.audio_not_supported", {});
@@ -3910,10 +3910,10 @@ class App {
       } catch {}
       return;
     }
-    // 注意：过滤提示不要单独 toast（会被上传进度覆盖），拼到上传进度里
+    // 注意：過濾提示不要單獨 toast（會被上傳進度覆蓋），拼到上傳進度裡
     const extra = filteredCount > 0 ? `（${__t("toast.media_partial_filtered", { n: filteredCount })}）` : "";
 
-    // 已在上传中时，避免并发上传导致状态错乱
+    // 已在上傳中時，避免併發上傳導致狀態錯亂
     if (this.uploading) {
       try {
         this.ui.showToastI18n("toast.uploading_cannot_send", {});
@@ -3922,7 +3922,7 @@ class App {
       return;
     }
 
-    // 会话内 pending 上限
+    // 會話內 pending 上限
     const maxPending = Number(this.limits.max_pending_media_per_session || 30);
     const remain = Math.max(0, maxPending - (this.pendingMedia.length || 0));
     if (remain <= 0) {
@@ -3949,7 +3949,7 @@ class App {
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
 
-        // 预先创建 ObjectURL（用于 (3) 预览走本地缓存）
+        // 預先創建 ObjectURL（用於 (3) 預覽走本地緩存）
         const localUrl = URL.createObjectURL(f);
 
         try {
@@ -3962,20 +3962,20 @@ class App {
             },
           });
 
-          // 上传完成：把 media_id -> localUrl 绑定起来
+          // 上傳完成：把 media_id -> localUrl 綁定起來
           if (resp && resp.media && resp.media.id) {
             this.localObjectUrlByMediaId.set(resp.media.id, localUrl);
           } else {
-            // 理论不应发生；发生就释放
+            // 理論不應發生；發生就釋放
             try { URL.revokeObjectURL(localUrl); } catch {}
           }
 
           confirmedBytesAll += (f.size || 0);
 
-          // pending 更新（绑定 local_url 后再渲染）
+          // pending 更新（綁定 local_url 後再渲染）
           this.setPending((resp && resp.pending_media) ? resp.pending_media : []);
         } catch (e) {
-          // 本文件失败：释放 URL，避免泄漏
+          // 本文件失敗：釋放 URL，避免洩漏
           try { URL.revokeObjectURL(localUrl); } catch {}
           throw e;
         }
@@ -3999,16 +3999,16 @@ class App {
   }
 
   async newSession() {
-    // 如果当前会话仍为空（未输入任何内容），再次点击“创建新对话”不新建 session：
-    // - 保持在当前界面
-    // - 仅刷新时间（让它被视为最新的新对话）
+    // 如果當前會話仍為空（未輸入任何內容），再次點擊“創建新對話”不新建 session：
+    // - 保持在當前界面
+    // - 僅刷新時間（讓它被視為最新的新對話）
     if (this._isCurrentSessionBlank()) {
       this._touchBlankSessionAsNewChat(this.sessionId);
       this._flashSessionHistoryItem(this.sessionId);
       return;
     }
 
-    // 当前不是“新对话”：如果历史中已经存在一个空会话，则直接切换过去，而不是创建第二个“新对话”
+    // 當前不是“新對話”：如果歷史中已經存在一個空會話，則直接切換過去，而不是創建第二個“新對話”
     const blankId = this._findAnyBlankSessionId();
     if (blankId && blankId !== this.sessionId) {
       try {
@@ -4017,7 +4017,7 @@ class App {
         return;
       } catch (e) {
         console.warn("[session] failed to reuse blank session, will create new one:", e);
-        // 仅当明确 404 时才清理本地记录；其它错误不要误删
+        // 僅當明確 404 時才清理本地記錄；其它錯誤不要誤刪
         if (isSessionNotFoundError(e)) {
           this._removeSessionFromHistory(blankId);
           this._renderSessionHistory(this.sessionId);
@@ -4045,13 +4045,13 @@ class App {
       this._setLang(this.lang, { persist: false, syncServer: false });
     }
 
-    // 切会话：清掉上一会话的本地缓存 URL，避免泄漏
+    // 切會話：清掉上一會話的本地緩存 URL，避免洩漏
     this.clearLocalObjectUrls();
 
     this._applySnapshotToCurrentSession(snapshot, { replayHistory: true });
     this.connectWs();
 
-    // 切换到会话时，让对应历史项轻微闪烁，增强反馈
+    // 切換到會話時，讓對應歷史項輕微閃爍，增強反饋
     this._flashSessionHistoryItem(sessionId);
   }
 
@@ -4075,17 +4075,17 @@ class App {
     }
 
     if (type === "chat.user") {
-      // 以服务端为准更新 pending（避免客户端/服务端状态漂移）
+      // 以服務端為準更新 pending（避免客戶端/服務端狀態漂移）
       this.setPending((data || {}).pending_media || []);
       return;
     }
 
     if (type === "assistant.start") {
-      // 请求已开始流式：解除“发送后短暂锁”
+      // 請求已開始流式：解除“發送後短暫鎖”
       this._clearSwitchLock();
       this.streaming = true;
       this._updateComposerDisabledState();
-      // 如果之前有 placeholder（rawText 为空），先清掉避免残留
+      // 如果之前有 placeholder（rawText 為空），先清掉避免殘留
       try { this.ui.flushAssistantSegment(); } catch {}
       this.ui.startAssistantMessage({placeholder: true});
       return;
@@ -4167,12 +4167,12 @@ class App {
       const msg = String((data || {}).message || "unknown error");
       const partial = String((data || {}).partial_text || "").trim();
 
-      // 用 endAssistantTurn 结束当前流式气泡：
-      // - 有 partial：保留已输出内容，并追加错误说明
-      // - 无 partial：直接显示错误
+      // 用 endAssistantTurn 結束當前流式氣泡：
+      // - 有 partial：保留已輸出內容，並追加錯誤說明
+      // - 無 partial：直接顯示錯誤
       const text = partial
-        ? `${partial}\n\n（发生错误：${msg}）`
-        : `发生错误：${msg}`;
+        ? `${partial}\n\n（發生錯誤：${msg}）`
+        : `發生錯誤：${msg}`;
 
       this.ui.endAssistantTurn(text);
       return;
@@ -4185,61 +4185,61 @@ class App {
     const text = (this.promptInput.value || "").trim();
 
     if (this.streaming) {
-      // Enter 防误触：输入为空 -> 不打断、不发送
+      // Enter 防誤觸：輸入為空 -> 不打斷、不發送
       if (source === "enter" && !text) {
         return;
       }
 
-      // Enter 且有文本：打断 + 发送新 prompt
+      // Enter 且有文本：打斷 + 發送新 prompt
       if (source === "enter" && text) {
         if (this.canceling) return;
 
-        // 上传中提示并仅打断（让旧输出停掉），等用户上传完再回车发送
+        // 上傳中提示並僅打斷（讓舊輸出停掉），等用戶上傳完再回車發送
         if (this.uploading) {
           this.ui.showToastI18n("toast.uploading_interrupt_send", {});
           setTimeout(() => this.ui.hideToast(), 1600);
-          this.interruptTurn(); // 有意图（非空）=> 仍然打断
+          this.interruptTurn(); // 有意圖（非空）=> 仍然打斷
           return;
         }
 
         const attachments = this.pendingMedia.slice();
         const attachment_ids = attachments.map(a => a.id);
 
-        // 1) 立即在 UI 插入 user 气泡（体验更顺滑）
+        // 1) 立即在 UI 插入 user 氣泡（體驗更順滑）
         this.ui.appendUserMessage(text, attachments);
         this.setPending([]);
 
-        // 本地先把会话标记为“已输入”，避免历史里一直显示“新对话”
+        // 本地先把會話標記為“已輸入”，避免歷史裡一直顯示“新對話”
         this._markSessionHasUserNow(text);
 
-        // 2) 清空输入框
+        // 2) 清空輸入框
         this.promptInput.value = "";
         this._autosizePrompt();
 
-        // 3) 触发打断（异步，不 await）
+        // 3) 觸發打斷（異步，不 await）
         this.interruptTurn();
 
-        // 4) 立即把新消息发到 WS（服务器会在旧 turn 结束后按序处理）
+        // 4) 立即把新消息發到 WS（服務器會在舊 turn 結束後按序處理）
         const built = this._makeChatSendPayload(text, attachment_ids);
         if (built.error) {
           this.ui.showToast(built.error);
           setTimeout(() => this.ui.hideToast(), 1800);
           return;
         }
-        // 发送后到 assistant.start 之间加锁，禁止切会话
+        // 發送後到 assistant.start 之間加鎖，禁止切會話
         this._setSwitchLock();
         this.ws.send("chat.send", built.payload);
 
         return;
       }
 
-      // 其它情况（按钮点击/停止图标）：打断
+      // 其它情況（按鈕點擊/停止圖標）：打斷
       this.interruptTurn();
       return;
     }
 
     // -----------------------------
-    // 非 streaming：正常发送
+    // 非 streaming：正常發送
     // -----------------------------
     if (this.uploading) {
       this.ui.showToastI18n("toast.uploading_cannot_send", {});
@@ -4255,7 +4255,7 @@ class App {
     this.ui.appendUserMessage(text, attachments);
     this.setPending([]);
 
-    // 本地先把会话标记为“已输入”，避免历史里一直显示“新对话”
+    // 本地先把會話標記為“已輸入”，避免歷史裡一直顯示“新對話”
     this._markSessionHasUserNow(text);
 
     this.promptInput.value = "";
@@ -4267,7 +4267,7 @@ class App {
       setTimeout(() => this.ui.hideToast(), 1800);
       return;
     }
-    // 发送后到 assistant.start 之间加锁，禁止切会话（不插入任何硬编码占位气泡）
+    // 發送後到 assistant.start 之間加鎖，禁止切會話（不插入任何硬編碼佔位氣泡）
     this._setSwitchLock();
     this.ws.send("chat.send", built.payload);
   }
@@ -4337,7 +4337,7 @@ new App().bootstrap();
    Persist sidebar config across refresh (keys, base_url, etc.)
    ========================================================= */
 
-const __OS_PERSIST_STORAGE = window.sessionStorage; // <- 改成 localStorage 即可“关浏览器也还在”
+const __OS_PERSIST_STORAGE = window.sessionStorage; // <- 改成 localStorage 即可“關瀏覽器也還在”
 const __OS_PERSIST_KEY = "openstoryline_user_config_v1";
 
 function __osSafeParseJson(s, fallback) {
@@ -4393,7 +4393,7 @@ function __osApplySelectValue(selectEl, desiredValue) {
 
   const ok = selectEl.value === desired;
   if (ok && before !== selectEl.value) {
-    // 触发你现有的 UI 联动逻辑（显示/隐藏 box 等）
+    // 觸發你現有的 UI 聯動邏輯（顯示/隱藏 box 等）
     selectEl.dispatchEvent(new Event("change", { bubbles: true }));
   }
   return ok;
@@ -4435,12 +4435,12 @@ function __osHydratePersistedFields(root = document) {
       if (type === "checkbox") {
         el.checked = !!v;
       } else if (tag === "select") {
-        // 如果选项是异步加载的（比如 modelSelect），先尝试设置，不行就等 options 出来再设置
+        // 如果選項是異步載入的（比如 modelSelect），先嚐試設置，不行就等 options 出來再設置
         if (!__osApplySelectValue(el, v)) {
           __osPendingSelectValues.set(el, String(v));
           __osObserveSelectOptions(el);
         } else {
-          // 已成功设置，确保联动触发一次（有些情况下 before==after 不触发）
+          // 已成功設置，確保聯動觸發一次（有些情況下 before==after 不觸發）
           el.dispatchEvent(new Event("change", { bubbles: true }));
         }
       } else {
@@ -4496,7 +4496,7 @@ function __osBindPersistedFields(root = document) {
 
 function __osInitPersistSidebarConfig() {
   __osHydratePersistedFields(document);
-  window.OPENSTORYLINE_PERSIST = __osBindPersistedFields(document); // 可选：调试用
+  window.OPENSTORYLINE_PERSIST = __osBindPersistedFields(document); // 可選：調試用
 }
 
 if (document.readyState === "loading") {

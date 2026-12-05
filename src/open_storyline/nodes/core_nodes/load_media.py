@@ -50,7 +50,7 @@ def _video_metadata_from_path(
     
     container = av.open(str(path))
 
-    # 找第一个视频流
+    # 找第一個影片流
     video_stream = next(
         (s for s in container.streams if s.type == "video"),
         None,
@@ -62,7 +62,7 @@ def _video_metadata_from_path(
     duration_sec = 0.0
 
     if container.duration is not None:
-        # container.duration 单位是 microseconds
+        # container.duration 單位是 microseconds
         duration_sec = container.duration / 1_000_000
     elif video_stream.duration is not None and video_stream.time_base is not None:
         duration_sec = float(video_stream.duration * video_stream.time_base)

@@ -1,6 +1,6 @@
 ---
 name: openstoryline-install
-description: Install, configure, and start FireRed-OpenStoryline from source on a local machine. Use when a user asks to set up OpenStoryline, troubleshoot installation, download required resources, fill config.toml API keys, or launch the MCP and web services, as well as Chinese requests like “安装 OpenStoryline”, “配置 OpenStoryline”, “启动 OpenStoryline”, “把 OpenStoryline 跑起来”, “修复 OpenStoryline 安装问题”, or “排查 OpenStoryline 启动失败”.
+description: Install, configure, and start FireRed-OpenStoryline from source on a local machine. Use when a user asks to set up OpenStoryline, troubleshoot installation, download required resources, fill config.toml API keys, or launch the MCP and web services, as well as Chinese requests like “安裝 OpenStoryline”, “配置 OpenStoryline”, “啟動 OpenStoryline”, “把 OpenStoryline 跑起來”, “修復 OpenStoryline 安裝問題”, or “排查 OpenStoryline 啟動失敗”.
 ---
 
 # OpenStoryline Install

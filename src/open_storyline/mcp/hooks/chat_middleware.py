@@ -28,7 +28,7 @@ _SENSITIVE_KEYS = {
     "apikey",
 }
 
-# GUI 日志输出通道
+# GUI 日誌輸出通道
 _MCP_LOG_SINK = contextvars.ContextVar("mcp_log_sink", default=None)
 _MCP_ACTIVE_TOOL_CALL_ID = contextvars.ContextVar("mcp_active_tool_call_id", default=None)
 def set_mcp_log_sink(sink: Optional[Callable[[dict], None]]):
@@ -182,7 +182,7 @@ async def log_tool_request(request, handler):
     finally:
         _MCP_ACTIVE_TOOL_CALL_ID.reset(active_tok)
 
-    # 结束日志
+    # 結束日誌
     if isError:
         print(f"[Agent tool error] result:{summary}\n\n")
         emit_event({

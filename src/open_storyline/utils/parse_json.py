@@ -168,7 +168,7 @@ def parse_json_list(text: str) -> List[Any]:
     last_err: Optional[Exception] = None
 
     for space in search_spaces:
-        stripped = space.lstrip().lstrip("\ufeff")  # 顺便去 BOM
+        stripped = space.lstrip().lstrip("\ufeff")  # 順便去 BOM
         if not stripped.startswith("["):
             continue
 
@@ -213,7 +213,7 @@ def parse_json_dict(text: str) -> Dict[str, Any]:
     for space in search_spaces:
         # If starts with '{', try to extract a balanced object from the beginning first (to avoid trailing noise)
         candidates = []
-        stripped = space.lstrip().lstrip("\ufeff")  # 顺便去 BOM
+        stripped = space.lstrip().lstrip("\ufeff")  # 順便去 BOM
         if stripped.startswith("{"):
             first = _extract_balanced_object(stripped, 0)
             if first:

@@ -236,10 +236,10 @@ def _estimate_group_output_tokens(
 def _append_compact_output_hint(user_prompt: str, lang: str) -> str:
     if str(lang).lower().startswith("zh"):
         extra_hint = (
-            "\n\n补充约束（必须遵守）：\n"
-            "1. 输出紧凑 JSON，不要任何多余文本；\n"
+            "\n\n補充約束（必須遵守）：\n"
+            "1. 輸出緊湊 JSON，不要任何多餘文本；\n"
             "2. think 字段最多 80 字；\n"
-            "3. 每个 group 的 summary 最多 20 字。"
+            "3. 每個 group 的 summary 最多 20 字。"
         )
     else:
         extra_hint = (

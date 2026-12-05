@@ -114,7 +114,7 @@ class GenerateAITransitionNode(BaseNode):
         model_name = runtime_cfg["model_name"]
         transition_duration = inputs.get("duration")
         resolution = inputs.get("resolution")
-        user_request = inputs.get("user_request", "以一镜到底的方式拍摄，场景丝滑过渡")
+        user_request = inputs.get("user_request", "以一鏡到底的方式拍攝，場景絲滑過渡")
 
         clip_map = {clip['clip_id']: clip for clip in clips}
         total_transitions = max(sum(len(group.get("clip_ids", [])) for group in groups) - 1, 0)
