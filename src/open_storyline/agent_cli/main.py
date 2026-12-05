@@ -105,6 +105,13 @@ def build_parser() -> argparse.ArgumentParser:
     contact_parser.add_argument("--columns", type=int, default=4)
     contact_parser.add_argument("--output", type=Path, required=True)
 
+    integrations_parser = subparsers.add_parser(
+        "integrations", help="Discover optional external video renderers and agent skills without executing them."
+    )
+    integrations_subparsers = integrations_parser.add_subparsers(dest="integrations_command", required=True)
+    integrations_subparsers.add_parser("list", help="List supported integrations and built-in fallbacks.")
+    integrations_subparsers.add_parser("doctor", help="Detect installed integrations through PATH and standard skill directories.")
+
     subparsers.add_parser("schema", help="Print the JSON Schema for an edit plan.")
     subparsers.add_parser("direction-schema", help="Print the JSON Schema for confirmed creative direction.")
 
@@ -189,6 +196,11 @@ def main(argv: list[str] | None = None) -> int:
             from open_storyline.agent_cli.assets import run_assets
 
             _write_json(run_assets(args))
+        elif args.command == "integrations":
+            from open_storyline.agent_cli.integrations import discover_integrations, integration_catalog
+
+            items = integration_catalog() if args.integrations_command == "list" else discover_integrations()
+            _write_json({"integrations": items, "count": len(items)})
         elif args.command == "schema":
             _write_json(EditPlan.model_json_schema())
         elif args.command == "direction-schema":
