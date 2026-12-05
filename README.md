@@ -105,6 +105,8 @@ Relative source paths resolve from the plan file's directory. Captions are agent
 
 Use `demo-init` when the goal is a product or feature demo. It adds an audience brief and a storyboard skeleton to the plan. The included `.claude/skills/openstoryline-use-case-demo` skill directs the agent to capture real product evidence, complete the storyboard, review assets visually, and inspect a rendered preview.
 
+For stronger creative alignment, the required `.claude/skills/grill-user` skill interviews the user one decision at a time, challenges vague style words, checks available product proof, and records full-auto choices as explicit assumptions. Its output is a reusable `creative-direction.json`; use `direction-schema` for the contract and pass it to `demo-init --direction`. The audit blocks unconfirmed direction and unresolved questions.
+
 ```bash
 openstoryline demo-init product-recording.mp4 --output demo.json \
   --audience "Operations managers" \
@@ -127,7 +129,7 @@ openstoryline render demo.json --output demo.mp4
 
 Plans support still-image overlays with normalized position, width, opacity, rotation, timing, role, and stacking order. The audit checks storyboard completeness, real clip observations, subtitle contrast and density, and overlapping decorative overlays. Automated checks do not replace the agent's visual preview review.
 
-Guidance is informed by [Atlassian's product-demo practices](https://www.atlassian.com/blog/loom/product-demonstration) and the [W3C text-contrast baseline](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html).
+Guidance is informed by [Atlassian's product-demo practices](https://www.atlassian.com/blog/loom/product-demonstration) and the [W3C text-contrast baseline](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html). See [related open-source video projects](docs/related-projects.md) for the GitHub research behind the director, deterministic rendering, and QC patterns.
 
 ## Keyless scope
 

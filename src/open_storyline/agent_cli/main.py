@@ -9,7 +9,14 @@ import sys
 from pathlib import Path
 
 from open_storyline.agent_cli.media import make_plan, probe_media
-from open_storyline.agent_cli.models import DemoBrief, EditPlan, StoryboardScene, load_plan
+from open_storyline.agent_cli.models import (
+    CreativeDirection,
+    DemoBrief,
+    EditPlan,
+    StoryboardScene,
+    load_direction,
+    load_plan,
+)
 
 
 def _write_json(payload: dict, output: Path | None = None) -> None:
@@ -54,10 +61,11 @@ def build_parser() -> argparse.ArgumentParser:
     demo_parser.add_argument("--output", type=Path, required=True, help="Demo plan JSON file to create.")
     demo_parser.add_argument("--image-duration-ms", type=int, default=3000)
     demo_parser.add_argument("--force", action="store_true", help="Replace an existing plan file.")
-    demo_parser.add_argument("--audience", required=True, help="Specific target viewer.")
-    demo_parser.add_argument("--message", required=True, help="Single benefit the viewer should remember.")
-    demo_parser.add_argument("--cta", required=True, help="One clear call to action.")
-    demo_parser.add_argument("--use-case", action="append", required=True, help="Use case to demonstrate; repeat up to three times.")
+    demo_parser.add_argument("--direction", type=Path, help="Confirmed creative-direction.json from the grill-user skill.")
+    demo_parser.add_argument("--audience", help="Specific target viewer.")
+    demo_parser.add_argument("--message", help="Single benefit the viewer should remember.")
+    demo_parser.add_argument("--cta", help="One clear call to action.")
+    demo_parser.add_argument("--use-case", action="append", help="Use case to demonstrate; repeat up to three times.")
     demo_parser.add_argument("--tone", default="Clear, restrained, and benefit-led")
     demo_parser.add_argument("--reference", action="append", default=[], help="Reference demo URL or local path; repeatable.")
 
@@ -98,6 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
     contact_parser.add_argument("--output", type=Path, required=True)
 
     subparsers.add_parser("schema", help="Print the JSON Schema for an edit plan.")
+    subparsers.add_parser("direction-schema", help="Print the JSON Schema for confirmed creative direction.")
 
     validate_parser = subparsers.add_parser(
         "validate", help="Validate a plan, resolve its paths, and print the normalized JSON."
@@ -137,21 +146,42 @@ def main(argv: list[str] | None = None) -> int:
                 raise FileExistsError(f"Plan already exists: {args.output}. Use --force to replace it.")
             plan = make_plan(args.media, image_duration_ms=args.image_duration_ms)
             if args.command == "demo-init":
+                direction = load_direction(args.direction) if args.direction else None
+                if direction:
+                    audience = direction.audience
+                    message = direction.message
+                    cta = direction.cta
+                    use_cases = direction.use_cases
+                    tone = direction.tone
+                    references = direction.references
+                    plan.render.aspect_ratio = direction.aspect_ratio
+                else:
+                    missing = [
+                        name for name, value in (
+                            ("--audience", args.audience), ("--message", args.message),
+                            ("--cta", args.cta), ("--use-case", args.use_case),
+                        ) if not value
+                    ]
+                    if missing:
+                        raise ValueError(f"Provide --direction or the required demo fields: {', '.join(missing)}")
+                    audience, message, cta, use_cases = args.audience, args.message, args.cta, args.use_case
+                    tone, references = args.tone, args.reference
                 plan.demo = DemoBrief(
-                    audience=args.audience,
-                    message=args.message,
-                    cta=args.cta,
-                    use_cases=args.use_case,
-                    tone=args.tone,
-                    references=args.reference,
+                    audience=audience,
+                    message=message,
+                    cta=cta,
+                    use_cases=use_cases,
+                    tone=tone,
+                    references=references,
+                    direction=direction,
                 )
-                scenes = [StoryboardScene(scene_id="scene_0001", purpose="hook", viewer_takeaway=args.message)]
+                scenes = [StoryboardScene(scene_id="scene_0001", purpose="hook", viewer_takeaway=message)]
                 scenes.extend(
                     StoryboardScene(scene_id=f"scene_{index:04d}", purpose="use_case", viewer_takeaway=use_case)
-                    for index, use_case in enumerate(args.use_case, start=2)
+                    for index, use_case in enumerate(use_cases, start=2)
                 )
                 scenes.append(StoryboardScene(
-                    scene_id=f"scene_{len(scenes) + 1:04d}", purpose="cta", viewer_takeaway=args.cta
+                    scene_id=f"scene_{len(scenes) + 1:04d}", purpose="cta", viewer_takeaway=cta
                 ))
                 plan.storyboard = scenes
             _write_json(plan.model_dump(mode="json"), args.output)
@@ -161,6 +191,8 @@ def main(argv: list[str] | None = None) -> int:
             _write_json(run_assets(args))
         elif args.command == "schema":
             _write_json(EditPlan.model_json_schema())
+        elif args.command == "direction-schema":
+            _write_json(CreativeDirection.model_json_schema())
         elif args.command == "validate":
             _write_json(load_plan(args.plan).model_dump(mode="json"))
         elif args.command == "preview":

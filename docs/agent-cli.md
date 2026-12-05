@@ -220,3 +220,51 @@ openstoryline preview demo.json --output preview.jpg --at 0,1500,3000 --force
 Preview renders a temporary draft at up to 640 pixels on the longest side, without audio, then creates a labeled contact sheet. `--at` accepts comma-separated millisecond timestamps within the video. Without `--at`, it samples the start and quartiles.
 
 The agent must open the preview with its visual tools and check product evidence, UI recognizability, text readability, collisions, consistency, pacing, and unnecessary decoration. A successful preview command only means the images were generated; it does not mean they were reviewed.
+
+## Grilled creative direction
+
+The `grill-user` skill is required by `openstoryline-use-case-demo`. It inspects available context before asking, resolves one decision at a time, challenges vague adjectives and conflicting requirements, and identifies real product proof. It also supports explicit full-auto delegation by recording consequential choices as assumptions instead of presenting them as user preferences.
+
+Get the machine-readable contract:
+
+```bash
+openstoryline direction-schema
+```
+
+After confirmation or deliberate delegation, save `creative-direction.json`:
+
+```json
+{
+  "audience": "Operations managers evaluating automation",
+  "viewer_context": "Watching a muted product-page video on a laptop",
+  "problem": "Weekly reports require repetitive manual setup",
+  "message": "Create a reliable report without repeating setup",
+  "use_cases": ["Create report", "Share result"],
+  "cta": "Open the sample project",
+  "platform": "Product landing page",
+  "duration_s": 45,
+  "aspect_ratio": "16:9",
+  "language": "English",
+  "tone": "Quietly confident and concrete",
+  "references": ["https://example.com/reference"],
+  "must_show": ["The saved configuration", "The finished report"],
+  "must_avoid": ["Generic office stock footage", "Long logo intro"],
+  "brand_constraints": ["Use product UI colors"],
+  "proof_available": ["product.mp4 shows the complete workflow"],
+  "proof_missing": [],
+  "success_criteria": ["A viewer can repeat both demonstrated outcomes"],
+  "assumptions": [],
+  "open_questions": [],
+  "user_confirmed": true
+}
+```
+
+Initialize directly from the direction instead of repeating brief flags:
+
+```bash
+openstoryline demo-init product.mp4 --direction creative-direction.json --output demo.json
+```
+
+The direction is embedded in `demo.direction`, and its aspect ratio becomes the plan's initial render aspect ratio. The audit rejects unconfirmed direction, unresolved questions, missing available-proof declarations, and missing success criteria. A timeline that differs from the target duration produces a warning so the agent can adjust pacing without being forced to pad the content.
+
+See [related open-source projects](related-projects.md) for the reviewed GitHub repositories and their influence.

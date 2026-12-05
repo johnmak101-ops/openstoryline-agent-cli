@@ -7,15 +7,17 @@ description: Create restrained, evidence-led product and use-case demo videos wi
 
 Use the keyless `openstoryline` CLI directly. Do not start the legacy MCP/Web services and do not request LLM, VLM, Pexels, TTS, or transition API keys. The agent supplies product understanding, creative judgment, and visual review.
 
+**REQUIRED SUB-SKILL:** Use `grill-user` before storyboarding. Reuse existing answers and explicitly delegated/full-auto decisions; do not repeat questions unnecessarily. Produce `creative-direction.json` and run `openstoryline direction-schema` when the contract is needed.
+
 Research basis: Atlassian recommends audience-specific use cases, simple storytelling, storyboards, and a clear call to action (https://www.atlassian.com/blog/loom/product-demonstration). Use W3C's 4.5:1 normal-text contrast ratio as the default legibility baseline (https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html).
 
 ## Required workflow
 
 1. Read `openstoryline --help` and the relevant subcommand help.
-2. Establish the target viewer, one remembered benefit, at most three use cases, one CTA, duration, aspect ratio, brand assets, and reference demos. Use the user's existing answers; do not ask for information already present.
+2. Use `grill-user` to establish the target viewer, viewing context, one remembered benefit, at most three use cases, available and missing product proof, one CTA, success criteria, duration, aspect ratio, brand assets, and reference demos. Record assumptions and unresolved questions explicitly. Save the confirmed or deliberately delegated result as `creative-direction.json`.
 3. Inspect the actual product. Capture real screens, actions, and outputs with the agent's available browser/desktop tools. Use clean, realistic, anonymized demo data.
 4. Inspect source media with `openstoryline inspect`. Use the agent's own video-recognition/MCP tools for visual understanding. Record grounded observations in clip `caption` fields; never invent UI or results.
-5. Create the plan with `demo-init`, then complete every storyboard scene before rendering.
+5. Create the plan with `demo-init MEDIA... --direction creative-direction.json --output demo.json`, then complete every storyboard scene before rendering.
 6. Find supporting elements through `openstoryline assets`. Use local assets first. When external assets are needed, use the agent's own search/browser tools, record source and license, download them locally, and register them.
 7. Run `validate` and `audit`. Fix every failed check.
 8. Run `preview` and inspect the contact sheet with the agent's visual tools. Check actual composition, not only JSON. Revise once, regenerate the preview, then render.

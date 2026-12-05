@@ -111,6 +111,30 @@ class OverlayPlan(CliModel):
         return self
 
 
+class CreativeDirection(CliModel):
+    audience: str = Field(min_length=1)
+    viewer_context: str = Field(min_length=1)
+    problem: str = Field(min_length=1)
+    message: str = Field(min_length=1)
+    use_cases: list[str] = Field(min_length=1, max_length=3)
+    cta: str = Field(min_length=1)
+    platform: str = Field(min_length=1)
+    duration_s: int = Field(gt=0, le=600)
+    aspect_ratio: str = Field(min_length=1)
+    language: str = Field(min_length=1)
+    tone: str = Field(min_length=1)
+    references: list[str] = Field(default_factory=list)
+    must_show: list[str] = Field(default_factory=list)
+    must_avoid: list[str] = Field(default_factory=list)
+    brand_constraints: list[str] = Field(default_factory=list)
+    proof_available: list[str] = Field(default_factory=list)
+    proof_missing: list[str] = Field(default_factory=list)
+    success_criteria: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    open_questions: list[str] = Field(default_factory=list)
+    user_confirmed: bool = False
+
+
 class DemoBrief(CliModel):
     audience: str = Field(min_length=1)
     message: str = Field(min_length=1)
@@ -119,6 +143,7 @@ class DemoBrief(CliModel):
     tone: str = "Clear, restrained, and benefit-led"
     references: list[str] = Field(default_factory=list)
     require_real_product: bool = True
+    direction: CreativeDirection | None = None
 
 
 class StoryboardScene(CliModel):
@@ -177,6 +202,15 @@ class EditPlan(CliModel):
             if audio.kind == "bgm" and (audio.start_ms != 0 or audio.end_ms != total_duration):
                 raise ValueError("background music must span the full video")
         return self
+
+
+def load_direction(path: Path) -> CreativeDirection:
+    path = path.expanduser().resolve()
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid JSON in {path}: {exc.msg}") from exc
+    return CreativeDirection.model_validate(payload)
 
 
 def _resolve_source(value: str, base_dir: Path) -> str:

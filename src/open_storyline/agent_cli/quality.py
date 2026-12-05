@@ -55,6 +55,41 @@ def audit_plan(plan: EditPlan) -> dict:
     )
 
     if plan.demo:
+        direction = plan.demo.direction
+        if direction:
+            _check(
+                checks,
+                "direction_not_confirmed",
+                "pass" if direction.user_confirmed else "fail",
+                "Creative direction must be explicitly confirmed or deliberately delegated by the user.",
+            )
+            _check(
+                checks,
+                "direction_open_questions",
+                "fail" if direction.open_questions else "pass",
+                f"Unresolved creative-direction questions: {', '.join(direction.open_questions) or 'none'}.",
+            )
+            _check(
+                checks,
+                "direction_product_proof",
+                "pass" if direction.proof_available else "fail",
+                "Creative direction must identify available real product evidence.",
+            )
+            _check(
+                checks,
+                "direction_success_criteria",
+                "pass" if direction.success_criteria else "fail",
+                "Creative direction must define observable success criteria.",
+            )
+            actual_duration_s = sum(clip.duration_ms for clip in plan.clips) / 1000
+            duration_delta = abs(actual_duration_s - direction.duration_s)
+            _check(
+                checks,
+                "direction_target_duration",
+                "pass" if duration_delta <= 1 else "warn",
+                f"Current timeline is {actual_duration_s:.1f}s; target is {direction.duration_s}s.",
+            )
+
         scenes = plan.storyboard
         incomplete = [
             scene.scene_id

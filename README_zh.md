@@ -33,7 +33,9 @@ openstoryline render storyline.json --output outputs/final.mp4
 
 成功时 stdout 输出 JSON；错误写入 stderr 并返回非零退出码。无需任何模型 API Key。
 
-针对产品或使用场景演示，可使用 `demo-init` 创建包含受众简报和分镜的计划，再使用 `assets` 检索和预览本地贴纸/元素，使用 `audit` 检查分镜完整性、字幕对比度及装饰密度，并通过 `preview` 生成真实渲染预览供 Agent 进行视觉复核。计划支持静态图片叠加的位置、尺寸、透明度、旋转、时间和层级设置。
+针对产品或使用场景演示，可使用 `demo-init` 创建包含受众简报和分镜的计划。必要的 `grill-user` Skill 会先检查代码库及已有资料，再逐项厘清受众、使用场景、真实证据、风格参考、品牌限制及成功标准；全自动模式下作出的选择会明确记录为假设。完成 `creative-direction.json` 后，可通过 `demo-init --direction` 直接套用，并由 `audit` 阻止未确认方向及未解决问题。
+
+可再使用 `assets` 检索和预览本地贴纸/元素，使用 `audit` 检查分镜完整性、字幕对比度及装饰密度，并通过 `preview` 生成真实渲染预览供 Agent 进行视觉复核。计划支持静态图片叠加的位置、尺寸、透明度、旋转、时间和层级设置。
 
 完整说明请参阅 [Agent CLI 指南](docs/agent-cli.md)。原始 Web/MCP/LangChain 应用仍保留在仓库中，但其依赖和 API Key 要求不适用于此 CLI。
 
