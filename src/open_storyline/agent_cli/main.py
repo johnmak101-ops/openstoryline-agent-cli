@@ -35,6 +35,13 @@ def build_parser() -> argparse.ArgumentParser:
             "Keyless video editing for external agents. Inspect media, create a JSON edit plan, "
             "use your own video-understanding tools, then validate and render the plan."
         ),
+        epilog=(
+            "Requirements: Python 3.11+ and FFmpeg/FFprobe on PATH.\n"
+            "Debian: apt install python3 python3-venv ffmpeg; optional CJK fonts: fonts-noto-cjk.\n"
+            "External backend: motion-graphics requires MOTION_GRAPHICS_FFMPEG_SKILL_DIR.\n"
+            "Full setup and limitations: README.md and docs/integrations.md."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -149,7 +156,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     render_parser.add_argument("plan", type=Path, help="Validated edit plan JSON file.")
     render_parser.add_argument("--output", type=Path, required=True, help="Destination MP4 path.")
-    render_parser.add_argument("--backend", choices=["builtin", "motion-graphics"], default="builtin")
+    render_parser.add_argument(
+        "--backend",
+        choices=["builtin", "motion-graphics"],
+        default="builtin",
+        help="builtin is default; motion-graphics requires its CLI and MOTION_GRAPHICS_FFMPEG_SKILL_DIR.",
+    )
     render_parser.add_argument("--force", action="store_true", help="Replace an existing output file.")
 
     return parser

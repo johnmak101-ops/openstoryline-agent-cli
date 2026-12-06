@@ -103,3 +103,34 @@ For demo audits, native-video/frame claims need observed evidence paths. User-su
 ## Agent routing
 
 The `.claude/skills/openstoryline-ecosystem` skill routes tasks to available external capabilities and built-in fallbacks. The use-case-demo skill loads it when specialist capabilities are relevant.
+
+## Debian setup
+
+Install the core prerequisites:
+
+```bash
+sudo apt update
+sudo apt install python3 python3-venv ffmpeg git
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e .
+```
+
+For CJK subtitles:
+
+```bash
+sudo apt install fonts-noto-cjk fontconfig
+fc-list :lang=zh file
+```
+
+Set the selected font in `render.font_path`. A common Noto path is `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`, but the output of `fc-list` is authoritative.
+
+For the optional motion-graphics backend, install `motion-graphics-skill`, clone `ffmpeg-skill`, then configure:
+
+```bash
+export MOTION_GRAPHICS_FFMPEG_SKILL_DIR=/absolute/path/to/ffmpeg-skill
+motion-graphics doctor --json --ffmpeg-skill "$MOTION_GRAPHICS_FFMPEG_SKILL_DIR"
+```
+
+The core CLI is headless and does not require a VLM or API key. The current verification evidence is Windows-only; run a clean Debian installation, real render, animated-overlay test, and external-backend doctor before treating a Debian deployment as verified. Optional motion-pack/HyperFrames components may require Node.js, Chrome/Chromium, or a GPU.

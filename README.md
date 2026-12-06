@@ -30,6 +30,30 @@ python -m pip install -e .
 
 From a source checkout, `python cli.py` is equivalent to `openstoryline`.
 
+### Debian
+
+Debian 12 provides Python 3.11, which matches the minimum requirement. Install the core dependencies:
+
+```bash
+sudo apt update
+sudo apt install python3 python3-venv ffmpeg git
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e .
+```
+
+For Chinese subtitles, install a CJK-capable font and set its path under `render.font_path`:
+
+```bash
+sudo apt install fonts-noto-cjk fontconfig
+fc-list :lang=zh file
+```
+
+A typical path is `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`; use the actual path returned by `fc-list`.
+
+The core CLI is headless and needs no VLM, API key, or desktop session. It is currently verified on Windows; Debian support is designed for portability but still needs a clean Debian verification run. Optional external integrations have separate dependencies. HyperFrames/motion-pack components may additionally require Node.js, Chrome/Chromium, or a GPU.
+
 ## Agent workflow
 
 ```bash

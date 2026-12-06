@@ -15,6 +15,15 @@ python -m venv .venv
 python -m pip install -e .
 ```
 
+Debian 可安裝核心依賴：
+
+```bash
+sudo apt update
+sudo apt install python3 python3-venv ffmpeg git
+```
+
+中文字幕可額外安裝 `fonts-noto-cjk` 及 `fontconfig`，使用 `fc-list :lang=zh file` 找出字體，並在 `render.font_path` 設定實際路徑。核心 CLI 無需 VLM、API Key 或桌面環境；目前已在 Windows 驗證，Debian 仍需進行一次乾淨環境驗證。外部整合可能另有 Node.js、Chrome/Chromium 或 GPU 依賴。
+
 ## 使用流程
 
 ```bash
