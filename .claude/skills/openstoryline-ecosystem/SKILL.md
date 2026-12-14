@@ -13,12 +13,12 @@ Before claiming you can see or judge any video or image, verify your actual perc
 
 1. **Native vision:** Confirm the host runtime can truly perceive pixels (if reading a `.png`/`.jpg` returns raw bytes or hex instead of visual content, `host_vision` is **false**).
 2. **External VLM bridge:** If `host_vision` is false, check whether an authorized bridge exists before touching the timeline:
-   - **Composio OpenRouter (Primary):** `composio link openrouter --list` (`ACTIVE`) → use [scripts/vlm_inspect.py](scripts/vlm_inspect.py) (`qwen/qwen4-35b-a3b` for bulk scan, `qwen/qwen4-max` for aesthetics/QC).
+   - **Composio OpenRouter (Primary):** `composio link openrouter --list` (`ACTIVE`) → call `composio proxy` (OpenRouter `/chat/completions`, supports `image_url` + `video_url`) or `composio execute OPENROUTER_CREATE_MESSAGE` (`-d @payload.json`), using `qwen/qwen4-35b-a3b` for bulk scan and `qwen/qwen4-max` (`max_tokens >= 4096`) for aesthetics/QC. For local `.mp4` or zero-base64 frames, stage via `oo file upload "<file>" --json` first.
    - **OOMOL LLM Gateway:** `oo llm config --json` with vision model override (`gemini-3.8-flash`, `qwen3.8-flash`, `gpt-6.1-sol`) — never use default text-only `oomol-chat`.
    - **Other VLM / OCR:** Composio `OPENAI_CREATE_CHAT_COMPLETION` / `MINIMAX_GENERATE_TEXT` (`MiniMax-M3`), or DeepSeek `deepseek-flash` (images only).
 3. **Degraded No-VLM Mode:** If neither native vision nor an authorized VLM bridge is available, declare Degraded Mode upfront and route to ROI-cropped change-triggered OCR (for burned-in labels) + deterministic quality signals + Human Contact-Sheet Picker. **Never guess visual contents.**
 
-Read [references/vlm-bridges.md](references/vlm-bridges.md) for exact payload contracts, cost tiers, and verified Composio/OpenRouter traps before invoking any VLM bridge.
+Read [references/vlm-bridges.md](references/vlm-bridges.md) for exact `-d @payload.json` contracts, cost tiers, and verified Composio/OpenRouter traps before invoking any VLM bridge.
 
 ## 2. Discover local integrations
 
@@ -35,8 +35,8 @@ An installed skill and an executable CLI are different capabilities. Read the re
 
 | Need | Preferred route | Built-in / Degraded fallback |
 |---|---|---|
-| Native video understanding | Host native video tools → `vlm_inspect.py --provider composio-proxy --video-url ...` (`qwen/qwen4-max` / `qwen/qwen4-35b-a3b`; for local `.mp4`, stage via `oo file upload "<clip.mp4>" --json`, never Composio `--file` staging) or Composio `MINIMAX_GENERATE_TEXT` (`MiniMax-M3`) | Extract keyframes via `openstoryline frames` and inspect images |
-| Image / keyframe understanding (text-only agent) | `scripts/vlm_inspect.py` (`--preset scan` `qwen/qwen4-35b-a3b` for bulk sync; `--preset review` `qwen/qwen4-max` for money shots & `preview.jpg` QC) | OOMOL `gemini-3.8-flash` via `--provider oomol`, or Human Contact-Sheet Picker |
+| Native video understanding | Host native video tools → `composio proxy` with `video_url` (`qwen/qwen4-max` / `qwen/qwen4-35b-a3b`; for local `.mp4`, stage via `oo file upload "<clip.mp4>" --json`, never Composio `--file` staging) or Composio `MINIMAX_GENERATE_TEXT` (`MiniMax-M3`) | Extract keyframes via `openstoryline frames` and inspect images |
+| Image / keyframe understanding (text-only agent) | `composio proxy` / `OPENROUTER_CREATE_MESSAGE` with `-d @payload.json` (`qwen/qwen4-35b-a3b` for bulk sync; `qwen/qwen4-max` for money shots & `preview.jpg` QC) | OOMOL `gemini-3.8-flash` via `oo llm config --json`, or Human Contact-Sheet Picker |
 | Burned-in label / chyron sync without VLM | ROI-cropped change-triggered OCR → `label -> [start_ms, end_ms]` sync table + deterministic sync check | Human verification on candidate contact sheet |
 | Technical quality (blur / exposure / cuts) without VLM | `PySceneDetect` / FFmpeg `scdet`, Laplacian sharpness, histogram exposure, optical flow | Ask user via contact sheet |
 | Existing static sticker | Built-in overlays | Same |
@@ -55,7 +55,7 @@ For the external render backend, use `openstoryline render PLAN --backend motion
 - For user descriptions or contact-sheet picks, use `user_supplied` with `user_confirmed` only after actual user confirmation.
 - Use `metadata_only` or `unknown` when evidence is insufficient; the demo audit rejects it as visual proof.
 - A transcript or filename does not prove visual claims.
-- A generated `preview.jpg` is not visually reviewed until inspected by native vision, `vlm_inspect.py --preset review`, or the user.
+- A generated `preview.jpg` is not visually reviewed until inspected by native vision, a VLM bridge (`composio proxy` / `OPENROUTER_CREATE_MESSAGE` with `qwen/qwen4-max`), or the user.
 
 ## 5. Safety and quality
 
