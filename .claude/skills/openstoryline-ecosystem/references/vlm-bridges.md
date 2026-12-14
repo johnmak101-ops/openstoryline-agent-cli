@@ -38,6 +38,23 @@ python .claude/skills/openstoryline-ecosystem/scripts/vlm_inspect.py \
 - **Route A (`composio-proxy`, recommended for BYOK):** Calls `https://openrouter.ai/api/v1/chat/completions` through `composio proxy --toolkit openrouter`. Supports `image_url` (base64 or HTTPS), `video_url` (public HTTPS video URL), and `response_format: {"type": "json_object"}`.
 - **Route B (`composio-messages`):** Calls `composio execute OPENROUTER_CREATE_MESSAGE` using Anthropic `/messages` format (`{"type": "image", "source": {"type": "base64", ...}}`). Works on both Instant and BYOK accounts, supports images and PDFs (no `video_url`), and caps `max_tokens` at `1024` on Instant accounts.
 
+### Zero-Base64 Route for Local `.mp4` Videos & Frames (`oo file upload` → `composio proxy`)
+
+When you want to pass a **local `.mp4` video clip** as `video_url` (or avoid base64 for local images), stage the file temporarily through OOMOL:
+
+1. Upload locally (up to 500 MiB; expires after 7 days):
+   ```bash
+   oo file upload "clip.mp4" --json
+   ```
+2. Pass the returned `downloadUrl` straight into `composio-proxy` (zero base64):
+   ```bash
+   python .claude/skills/openstoryline-ecosystem/scripts/vlm_inspect.py \
+     --provider composio-proxy --preset scan --json-mode \
+     --video-url "<downloadUrl>" \
+     --prompt "List shots with timestamps, scene labels, and quality issues."
+   ```
+3. Treat `downloadUrl` as sensitive—keep it in memory/temp payloads only, and never print full signed URLs in logs or final user responses.
+
 ### Verified Pitfalls (Do Not Hit)
 
 1. **Never use `OPENROUTER_CREATE_CHAT_COMPLETION` in Composio:** Its Composio tool schema locks `messages[].content` to `type: "string"`, so multimodal arrays fail validation.
@@ -45,6 +62,7 @@ python .claude/skills/openstoryline-ecosystem/scripts/vlm_inspect.py \
 3. **`qwen/qwen4-max` reasoning starvation:** Reasoning is enabled by default and shares `max_tokens` with the final answer. Always set `max_tokens >= 4096` (default in `vlm_inspect.py`), otherwise reasoning can exhaust the budget and return empty `content`.
 4. **Anthropic `/messages` contract (`OPENROUTER_CREATE_MESSAGE`):** `max_tokens` is mandatory; `system` must be a top-level field (not `{"role": "system"}` inside `messages`); omit custom `temperature` if a reasoning model rejects values other than `1.0`.
 5. **Windows PowerShell quoting & CLI limits:** Never pass base64 JSON inline on the command line. Always write JSON to a file and pass `-d @payload.json` (handled automatically by `vlm_inspect.py`).
+6. **Composio 24h S3 staging (`--file` / `POST /api/v3.1/files/upload/request`) does NOT work for OpenRouter:** `/api/v3.1/files/upload/request` returns a `PUT`-only upload URL and an internal S3 `key` that Composio only resolves for schema fields marked `file_uploadable` (such as Slack/Gmail/Drive uploads). Neither `OPENROUTER_CREATE_MESSAGE` nor `composio proxy` has a `file_uploadable` parameter, so local files must use either inline base64 (for PNG/JPG frames) or `oo file upload` (for a readable `GET` `downloadUrl` for images or local `.mp4` clips).
 
 ---
 

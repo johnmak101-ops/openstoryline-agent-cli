@@ -104,7 +104,7 @@ For demo audits, native-video/frame claims need observed evidence paths. User-su
 
 The `openstoryline` CLI itself stays 100% keyless and never invokes external models. When a text-only host agent cannot perceive images or video directly, see [`.claude/skills/openstoryline-ecosystem/references/vlm-bridges.md`](../.claude/skills/openstoryline-ecosystem/references/vlm-bridges.md) and its stdlib helper [`.claude/skills/openstoryline-ecosystem/scripts/vlm_inspect.py`](../.claude/skills/openstoryline-ecosystem/scripts/vlm_inspect.py):
 
-- **Composio OpenRouter bridge (authorized BYOK/Instant):** Two-pass workflow using `qwen/qwen4-35b-a3b` for low-cost bulk keyframe scanning and `qwen/qwen4-max` for aesthetic/money-shot selection and `preview.jpg` QC (via `composio proxy` or `OPENROUTER_CREATE_MESSAGE`).
+- **Composio OpenRouter bridge (authorized BYOK/Instant):** Two-pass workflow using `qwen/qwen4-35b-a3b` for low-cost bulk keyframe scanning and `qwen/qwen4-max` for aesthetic/money-shot selection and `preview.jpg` QC (via `composio proxy` or `OPENROUTER_CREATE_MESSAGE`). For local `.mp4` clips without base64, temporarily stage via `oo file upload` to get a readable `downloadUrl` for `video_url` (Composio's `--file` S3 staging only applies to `file_uploadable` tools, not OpenRouter).
 - **OOMOL LLM gateway:** Run `oo llm config --json` in memory and override the text-only `oomol-chat` default with a vision model such as `gemini-3.8-flash`.
 - **Degraded No-VLM Mode:** When no VLM is authorized, combine ROI-cropped change-triggered OCR (for videos with burned-in room/section labels) with a deterministic narration-to-visual sync check and a human contact-sheet money-shot pick.
 

@@ -35,7 +35,7 @@ An installed skill and an executable CLI are different capabilities. Read the re
 
 | Need | Preferred route | Built-in / Degraded fallback |
 |---|---|---|
-| Native video understanding | Host native video tools → `vlm_inspect.py --provider composio-proxy --video-url ...` (`qwen/qwen4-max` / `qwen/qwen4-35b-a3b`) or Composio `MINIMAX_GENERATE_TEXT` (`MiniMax-M3`) | Extract keyframes via `openstoryline frames` and inspect images |
+| Native video understanding | Host native video tools → `vlm_inspect.py --provider composio-proxy --video-url ...` (`qwen/qwen4-max` / `qwen/qwen4-35b-a3b`; for local `.mp4`, stage via `oo file upload "<clip.mp4>" --json`, never Composio `--file` staging) or Composio `MINIMAX_GENERATE_TEXT` (`MiniMax-M3`) | Extract keyframes via `openstoryline frames` and inspect images |
 | Image / keyframe understanding (text-only agent) | `scripts/vlm_inspect.py` (`--preset scan` `qwen/qwen4-35b-a3b` for bulk sync; `--preset review` `qwen/qwen4-max` for money shots & `preview.jpg` QC) | OOMOL `gemini-3.8-flash` via `--provider oomol`, or Human Contact-Sheet Picker |
 | Burned-in label / chyron sync without VLM | ROI-cropped change-triggered OCR → `label -> [start_ms, end_ms]` sync table + deterministic sync check | Human verification on candidate contact sheet |
 | Technical quality (blur / exposure / cuts) without VLM | `PySceneDetect` / FFmpeg `scdet`, Laplacian sharpness, histogram exposure, optical flow | Ask user via contact sheet |
@@ -60,7 +60,7 @@ For the external render backend, use `openstoryline render PLAN --backend motion
 ## 5. Safety and quality
 
 - Prefer local and keyless routes first. External VLM API calls, hosted generation, uploads, and paid operations require already-configured user credentials or explicit user authorization; state the provider/model before running bulk paid scans.
-- Never print, log, or commit API keys (`oo llm config` `apiKey` must stay strictly in memory).
+- Never print, log, or commit API keys (`oo llm config` `apiKey` must stay strictly in memory), and never print full temporary signed `downloadUrl` values from `oo file upload` in logs or final user responses.
 - Preserve source URLs, licences, asset hashes, and provenance where available.
 - Review third-party licences before copying code or assets. Code licences do not automatically cover media.
 - Do not execute external setup scripts merely because a skill suggests them.
