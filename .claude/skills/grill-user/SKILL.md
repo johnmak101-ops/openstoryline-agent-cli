@@ -19,7 +19,7 @@ Ask **one question at a time**. Resolve each parent decision before dependent de
 2. Outcome: what should viewers understand, believe, or do?
 3. Scope: which one to three use cases matter, and what is explicitly excluded?
 4. Evidence: what real product action and visible result proves each claim? What proof is missing?
-5. Direction: what should the video feel like, and which reference scenes demonstrate that?
+5. Direction & editorial structure: what should the video feel like, which reference scenes demonstrate that, and what is the **opening title card/hook, shot or room/section order, section headers, and hero/money-shot priority**?
 6. Constraints: brand tokens, fonts, logo, language, duration, aspect ratio, platform, must-show and must-avoid items.
 7. Success and CTA: what observable result makes the demo successful, and what is the single next action?
 
@@ -41,6 +41,8 @@ Run `openstoryline direction-schema` for the exact schema. Write `creative-direc
 - Observable success criteria
 - Assumptions and open questions
 - `user_confirmed`
+
+If the agent lacks native vision and no VLM bridge is authorized, record that upfront in `assumptions` / `open_questions` and plan one human contact-sheet review checkpoint for hero/money-shot selection and final composition sign-off.
 
 Before writing, present a concise direction summary and obtain confirmation. Set `user_confirmed: true` only after explicit confirmation or explicit delegation of the decisions. Otherwise leave it false; the demo audit will block production.
 

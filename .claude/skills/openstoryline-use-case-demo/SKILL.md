@@ -1,28 +1,29 @@
 ---
 name: openstoryline-use-case-demo
-description: Create restrained, evidence-led product and use-case demo videos with the keyless OpenStoryline CLI. Use for SaaS demos, feature launches, product walkthroughs, app showcases, and requests to demonstrate use cases.
+description: Create restrained, evidence-led product demos, walkthroughs, property/location tours, and structured showcase videos with the keyless OpenStoryline CLI. Use for SaaS demos, feature launches, product walkthroughs, guided tours, app showcases, and requests to demonstrate use cases. Do not use for unscripted raw footage dumps without a confirmed creative plan.
 ---
 
 # Use-case demo direction
 
-Use the keyless `openstoryline` CLI directly. Do not start the legacy MCP/Web services and do not request LLM, VLM, Pexels, TTS, or transition API keys. The agent supplies product understanding, creative judgment, and visual review.
+Use the keyless `openstoryline` CLI directly. Do not start the legacy MCP/Web services and do not ask the CLI for LLM, VLM, Pexels, TTS, or transition API keys. The agent supplies media understanding (via native vision, an authorized VLM bridge, or explicit degraded-mode fallbacks), creative judgment, and visual review.
 
-**REQUIRED SUB-SKILL:** Use `grill-user` before storyboarding. Reuse existing answers and explicitly delegated/full-auto decisions; do not repeat questions unnecessarily. Produce `creative-direction.json` and run `openstoryline direction-schema` when the contract is needed.
+**REQUIRED SUB-SKILL:** Use `grill-user` before storyboarding or trimming any clip. Reuse existing answers and explicitly delegated/full-auto decisions; do not repeat questions unnecessarily. Produce `creative-direction.json` and run `openstoryline direction-schema` when the contract is needed.
 
-**RELATED SKILL:** Use `openstoryline-ecosystem` when external renderers, sticker generation, reference-video analysis, or specialist video skills could improve the task. Run integration discovery before using them and retain the built-in fallbacks when unavailable.
+**RELATED SKILL:** Use `openstoryline-ecosystem` for visual capability preflight, VLM inspection bridges (such as Composio OpenRouter `qwen/qwen4-max` / `qwen/qwen4-35b-a3b`), degraded OCR/contact-sheet fallbacks, external renderers, sticker generation, or specialist video skills. Run discovery before routing and retain built-in fallbacks when unavailable.
 
 Research basis: Atlassian recommends audience-specific use cases, simple storytelling, storyboards, and a clear call to action (https://www.atlassian.com/blog/loom/product-demonstration). Use W3C's 4.5:1 normal-text contrast ratio as the default legibility baseline (https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html).
 
 ## Required workflow
 
+0. **Visual Capability Preflight:** Verify whether you can natively inspect images/video (if `read` on a PNG returns raw bytes, you are in blind/text-only mode). When native vision is unavailable, immediately load `openstoryline-ecosystem` and select either an authorized VLM bridge (`scripts/vlm_inspect.py`) OR Degraded Mode (ROI-cropped change-triggered OCR for burned-in labels + Human Contact-Sheet Money-Shot Picker). Never guess visual contents.
 1. Read `openstoryline --help` and the relevant subcommand help.
-2. Use `grill-user` to establish the target viewer, viewing context, one remembered benefit, at most three use cases, available and missing product proof, one CTA, success criteria, duration, aspect ratio, brand assets, and reference demos. Record assumptions and unresolved questions explicitly. Save the confirmed or deliberately delegated result as `creative-direction.json`.
-3. Inspect the actual product. Capture real screens, actions, and outputs with the agent's available browser/desktop tools. Use clean, realistic, anonymized demo data.
-4. Inspect source media with `openstoryline inspect`. Use the agent's own video-recognition/MCP tools for visual understanding. If native video is unavailable, run `openstoryline frames` and inspect the images. Record grounded observations in clip `caption` fields and set `understanding_method`, `understanding_status`, and `evidence`. Use method IDs `native_video`, `extracted_frames`, `audio_transcript`, `user_supplied`, `metadata_only`, or `unknown`. Native video and extracted frames require `observed` evidence paths; user descriptions require `user_supplied` plus actual `user_confirmed` confirmation. Never invent UI, results, or evidence.
+2. Use `grill-user` to establish the target viewer, viewing context, one remembered benefit, at most three use cases (or tour sections), available and missing proof, **editorial sequence (opening title card/hook, shot or room/section order, chapter headers, hero/money-shot priorities, and end CTA)**, success criteria, duration, aspect ratio, brand assets, and reference demos. Planning sequence and structure does not require VLM—never skip it. Record assumptions and unresolved questions explicitly and save the confirmed or deliberately delegated result as `creative-direction.json`.
+3. Inspect the actual product or source subject. Capture real screens, actions, and outputs with the agent's available browser/desktop tools when recording software demos. Use clean, realistic, anonymized demo data.
+4. Inspect source media with `openstoryline inspect`. For visual understanding, use native video tools, or run `openstoryline frames` and inspect keyframes via native vision or an authorized VLM bridge (`scripts/vlm_inspect.py`: `qwen/qwen4-35b-a3b` for bulk scan, `qwen/qwen4-max` for aesthetic/money-shot review). In Degraded No-VLM Mode, build a `label -> [start_ms, end_ms]` timeline from burned-in label ROI-OCR (if present) and ask the user to pick hero frames from a contact sheet. Record grounded observations in clip `caption` fields and set `understanding_method`, `understanding_status`, and `evidence`. Use method IDs `native_video`, `extracted_frames`, `audio_transcript`, `user_supplied`, `metadata_only`, or `unknown`. Native video and extracted frames require `observed` evidence paths; user descriptions require `user_supplied` plus actual `user_confirmed` confirmation. Never invent UI, scenes, results, or evidence.
 5. Create the plan with `demo-init MEDIA... --direction creative-direction.json --output demo.json`, then complete every storyboard scene before rendering.
 6. Find supporting elements through `openstoryline assets`. Use local assets first. When external assets are needed, use the agent's own search/browser tools, record source and license, download them locally, and register them.
-7. Run `validate` and `audit`. Fix every failed check.
-8. Run `preview` and inspect the contact sheet with the agent's visual tools. Check actual composition, not only JSON. Revise once, regenerate the preview, then render.
+7. Run `validate`, `audit`, and a **Narration-to-Visual Sync Verification Gate**: cross-check every narration/subtitle `[start_ms, end_ms]` window against the active clip's observed `caption` (and any burned-in OCR `label -> [start_ms, end_ms]` table). Block rendering on any semantic mismatch (e.g., narration describing a room, screen, or step not shown in that time window) until fixed. Fix every failed check.
+8. Run `preview` and inspect the contact sheet (`preview.jpg`) via native vision, `scripts/vlm_inspect.py --preset review` (`qwen/qwen4-max`), or explicit human visual review in Degraded Mode. Check actual composition, not only JSON. Revise once, regenerate the preview, then render.
 9. Return the final MP4 path and any remaining visual limitations.
 
 ## Editorial rules
